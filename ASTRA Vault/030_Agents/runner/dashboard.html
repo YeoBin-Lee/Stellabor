@@ -1273,7 +1273,7 @@ function renderChrome(){
   $('#sys-run').textContent=run.state==='running'?'Running':run.state==='stopped'?'Stopped':'Waiting'; $('#sys-run-dot').style.color=run.state==='running'?'var(--run)':run.state==='stopped'?'var(--bad)':'var(--ok)';
   $('#sys-auth').textContent=auth.ok===false?'Expired':auth.ok===true?'OK':'Not checked'; $('#sys-auth-dot').style.color=auth.ok===false?'var(--bad)':auth.ok===true?'var(--ok)':'var(--idle)';
   var ab=$('#authbar');
-  if(auth.ok===false){ab.style.display='flex';ab.innerHTML='<span style="font-size:20px">⚠</span><div><b>Your Claude login has expired, so automatic jobs are paused</b><div class="small" style="color:var(--text-2);margin-top:2px">'+(auth.since?ago(auth.since)+'· ':'')+'In a terminal, run <code>claude auth login</code> then press [Check again] to resume pending jobs. ASTRA also re-checks every 30 minutes.</div></div><div class="acts"><button class="btn sm" id="ab-copy">Copy command</button><button class="btn sm primary" id="ab-check">Check again</button></div>'}
+  if(auth.ok===false){ab.style.display='flex';ab.innerHTML='<span style="font-size:20px">⚠</span><div><b>Your Claude login has expired, so automatic jobs are paused</b><div class="small" style="color:var(--text-2);margin-top:2px">'+(auth.since?ago(auth.since)+' · ':'')+'In a terminal, run <code>claude auth login</code> then press [Check again] to resume pending jobs. ASTRA also re-checks every 30 minutes.</div></div><div class="acts"><button class="btn sm" id="ab-copy">Copy command</button><button class="btn sm primary" id="ab-check">Check again</button></div>'}
   else ab.style.display='none';
   var fs=failStreaks(), nf=Object.keys(fs).length, on=P.filter(function(p){return p.state==='on'&&!p.common}).length, sl=P.filter(function(p){return p.state==='sleep'}).length;
   var working=(st.agents||[]).filter(function(a){return a.state==='working'}).length;
@@ -1283,7 +1283,7 @@ function renderChrome(){
 }
 document.addEventListener('click',function(e){
   if(e.target.closest('#ab-copy')){navigator.clipboard&&navigator.clipboard.writeText('claude auth login');toast('Copied: claude auth login')}
-  if(e.target.closest('#ab-check')){toast('Checking login…');J('/auth/check').then(function(d){toast(d.ok?'Login OK — automatic jobs resumed':'Still expired');J('/state').then(function(s){D.state=s;renderChrome()})})}
+  if(e.target.closest('#ab-check')){toast('Checking login…');J('/auth/check').then(function(d){toast(d.ok?'Login OK — automatic jobs resumed':'Still expired');J('/state').then(function(s){D.state=s;renderChrome();var v=curView();if(v!=='space'&&v!=='files'&&!ED&&R[v])R[v]()})})}
 });
 
 
