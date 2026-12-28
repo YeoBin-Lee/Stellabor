@@ -1,0 +1,16 @@
+# ASTRA: secrets, personal data, run records
+030_Agents/runner/.astra_*
+030_Agents/runner/.google_*
+030_Agents/runner/_google_cache.json
+030_Agents/runner/_briefing_cache.json
+030_Agents/runner/_search.db*
+030_Agents/runner/*.tmp
+030_Agents/runner/_usage.jsonl
+030_Agents/runner/_runs.jsonl
+030_Agents/runner/_schedule_state.json
+030_Agents/runner/_tray.log
+030_Agents/_status.json
+030_Agents/bridge_logs/
+020_Papers/originals/
+__pycache__/
+.obsidian/workspace*.json
