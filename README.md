@@ -2,23 +2,50 @@
 
 **Automated Scientific Task Research Architecture**
 
-A local research dashboard that you connect to your own AI agent. A team of agents helps you collect and summarize papers, keep daily notes, write weekly reports and check manuscripts, all inside an [Obsidian](https://obsidian.md)-style notes folder.
+**ASTRA is a research assistant for graduate students and researchers that runs on your own PC.** You describe a study, and a small team of AI agents works on it: they read what you have, plan the next step, do it, check the result and write it down as notes. You review the notes and make the decisions.
 
-ASTRA is shared as an **empty shell**: it contains no research data. Connect an agent, add your own studies, and it fills up as you work.
+You connect your own AI agent (Claude). ASTRA gives it a team, a schedule, a memory made of plain files, and rules against making things up.
 
 ![Dashboard](docs/dashboard.png)
 
-## What is in this version
+## Who it is for
 
-- **ASTRA dashboard**: jobs, agents, schedule, to-dos, token use and full-text search of your notes
-- **Your own setup**: create, edit and remove teams, agents and jobs on screen (role, focus, AI model, permission, instructions, schedule)
-- **Paper collection and summaries**, based on your research profile
-- **Daily notes and weekly reports**, written from what actually changed
-- **Manuscript Spider**: walks through a PDF, Word or Markdown manuscript, marks what is hard to read, and can run a mock review or a rewrite
+- You run several studies at once and lose track of where each one stands.
+- You explain the same background to an AI chat again and again.
+- You want AI help with papers, notes and drafts, but need to see where each statement came from.
+
+It is written for research in general. Its author works in clinical pharmacy, so some note templates cover PK/PD modeling and machine learning.
+
+## How it works
+
+1. **Set up once.** Describe your research fields, then press **New study** and write its goal in one sentence.
+2. **Pick a team.** A study gets a lead and two or more members, for example an analyst and a writer. You choose their roles and AI models.
+3. **Run a cycle.** Press **Run**, or switch the study on to run once a day:
+   - the lead reads the study folder and assigns goals
+   - members analyze in parallel, then carry out their part and create files
+   - a script checks their claims: do the files they mention exist, do line counts match, did new code produce results?
+   - the lead writes the summary and updates the milestones, and anything that failed the check is marked *unverified*
+4. **Decide.** Questions that need you appear under **Decisions**. The next cycle continues from the notes.
+
+Everything is saved as Markdown in a normal folder with a git history, so you can open it in [Obsidian](https://obsidian.md), edit it, or go back.
+
+## What you can do with it
+
+| | |
+|---|---|
+| **Automated study cycles** | A team moves a study forward one milestone at a time, as described above |
+| **Papers** | Finds recent papers for your research profile and writes a summary note for each |
+| **Daily note and weekly report** | Written from the files that actually changed, with links to the sources |
+| **Manuscript Spider** | Reads a PDF, Word or Markdown manuscript sentence by sentence and marks long sentences, noun stacks, undefined acronyms and AI-style phrases. This runs on your PC only. A mock review and a rewrite by Claude are optional |
+| **Quality audit** | Checks the latest output for numbers without a source and claims without evidence |
+| **Your own jobs** | Tell an agent what to read, what to do and where to save it. Run it by hand or on a schedule |
+| **Your own teams** | Create, edit and remove teams and agents on screen: role, focus, AI model, read-only or write |
+| **Ask ASTRA** | Ask questions about your notes. If you also have Codex, both answer and review each other |
+| **Overview** | Schedule, to-dos, full-text search, token use and cost, and a 3D map of your notes |
 
 ![Manuscript Spider](docs/manuscript.png)
 
-More research tools will be added in later updates.
+ASTRA comes **empty**: it contains no research data. It does not replace your judgment, peer review or validated analysis software. Dedicated research tools will be added in later updates.
 
 ## Install (Windows 10/11)
 
@@ -35,14 +62,14 @@ Choose one:
 - **Claude Code login**: run `claude auth login` in a terminal and sign in with your own account.
 - **API key**: if you have an Anthropic API key, add it in ASTRA's Settings.
 
-Usage is charged to your own account. All jobs start switched to manual; press **Run** on the Jobs screen to try one. The Ask ASTRA bar can also use Codex if you have it installed.
+Usage is charged to your own account. Nothing runs on its own until you switch it on. You can set a daily token budget for each study.
 
 ## Please read
 
 - Agents edit files and run commands **without asking** (`--dangerously-skip-permissions`). Start with a new folder that holds nothing important. You can change the options with the environment variable `CLAUDE_ARGS`.
 - Whatever an agent reads is sent to Anthropic. Do not put patient data or confidential material in the vault.
-- Results are drafts. Check numbers and references against the source.
+- Results are drafts. The checks catch missing files and unsupported claims, not wrong science. Compare numbers and references with the source, and follow your journal's rules on AI use.
 
 ## License
 
-MIT. ASTRA is a personal, unofficial project and is not affiliated with Anthropic, OpenAI or Obsidian.
+MIT, see [LICENSE](LICENSE). Third-party code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). ASTRA is a personal, unofficial project and is not affiliated with Anthropic, OpenAI, Google or Obsidian.
