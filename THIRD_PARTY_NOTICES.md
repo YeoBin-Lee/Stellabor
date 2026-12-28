@@ -39,4 +39,4 @@ THE SOFTWARE.
 | pypdf | BSD-3-Clause |
 | Pretendard font (loaded from jsDelivr) | SIL Open Font License 1.1 |
 
-Claude Code, Codex, Python, Git and Obsidian are separate products with their own terms.
+Claude Code, Python, Git and Obsidian are separate products with their own terms.

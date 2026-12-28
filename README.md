@@ -25,7 +25,7 @@ It is written for research in general. Its author works in clinical pharmacy, so
    - members analyze in parallel, then carry out their part and create files
    - a script checks their claims: do the files they mention exist, do line counts match, did new code produce results?
    - the lead writes the summary and updates the milestones, and anything that failed the check is marked *unverified*
-4. **Decide.** Questions that need you appear under **Decisions**. The next cycle continues from the notes.
+4. **Decide.** Questions that need you appear under **Decisions**. Type your answer there, and the next cycle continues from it.
 
 Everything is saved as Markdown in a normal folder with a git history, so you can open it in [Obsidian](https://obsidian.md), edit it, or go back.
 
@@ -40,7 +40,7 @@ Everything is saved as Markdown in a normal folder with a git history, so you ca
 | **Quality audit** | Checks the latest output for numbers without a source and claims without evidence |
 | **Your own jobs** | Tell an agent what to read, what to do and where to save it. Run it by hand or on a schedule |
 | **Your own teams** | Create, edit and remove teams and agents on screen: role, focus, AI model, read-only or write |
-| **Ask Stellabor** | Ask questions about your notes. If you also have Codex, both answer and review each other |
+| **Decisions** | Collects the questions that agents leave for you. Your answer is saved in the study folder, and the team follows it in the next cycle |
 | **Overview** | Schedule, to-dos, full-text search, token use and cost, and a 3D map of your notes |
 
 ![Manuscript Spider](docs/manuscript.png)
@@ -72,4 +72,4 @@ Usage is charged to your own account. Nothing runs on its own until you switch i
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Stellabor is a personal, unofficial project and is not affiliated with Anthropic, OpenAI, Google or Obsidian.
+MIT, see [LICENSE](LICENSE). Third-party code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Stellabor is a personal, unofficial project and is not affiliated with Anthropic, Google or Obsidian.
