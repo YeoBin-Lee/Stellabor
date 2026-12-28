@@ -107,4 +107,12 @@ Write-Host "Next:"
 Write-Host "  1. ASTRA opens in your browser (http://localhost:8765). Choose a password."
 Write-Host "  2. Connect Claude: run 'claude auth login' in a terminal, or add your own API key in ASTRA Settings."
 Write-Host "  3. Fill in '030_Agents\runner\research_profile.md' with your research fields."
-if (-not $NoLaunch) { Start-Process -FilePath $pyw -ArgumentList "`"$tray`"" -WorkingDirectory $Runner }
+# Another ASTRA (or another program) on the same port would make the new one fail to start
+$busy = $false
+try { $c = New-Object Net.Sockets.TcpClient('127.0.0.1', 8765); $c.Close(); $busy = $true } catch {}
+if ($busy) {
+  Write-Host ""
+  Write-Host "Port 8765 is already in use, probably by an ASTRA that is still running." -ForegroundColor Yellow
+  Write-Host "Quit it first (right-click its tray icon), then start the new one with:"
+  Write-Host "  & `"$pyw`" `"$tray`""
+} elseif (-not $NoLaunch) { Start-Process -FilePath $pyw -ArgumentList "`"$tray`"" -WorkingDirectory $Runner }

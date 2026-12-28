@@ -8,7 +8,7 @@
 
 ## Install
 1. Download this repository (**Code → Download ZIP**) and unzip all of it.
-2. Double-click **`install.bat`** and answer the questions. It creates a new vault folder (default: `Documents\ASTRA Vault`), installs the Python packages and adds shortcuts.
+2. Double-click **`install.bat`** and answer the questions. Windows may warn that the publisher is unknown, because the file is not signed; choose **Run** if you downloaded it from this repository. It creates a new vault folder (default: `Documents\ASTRA Vault`), installs the Python packages and adds shortcuts.
 3. ASTRA opens in your browser at http://localhost:8765.
 
 ## First start
@@ -25,6 +25,7 @@
 - Note what you did today: `000_Home\inbox.md`.
 
 ## Good to know
+- Already running another ASTRA? Quit it first (right-click its tray icon). Two copies cannot share the same port.
 - Forgot the password? Run `py auth.py set-password` in `030_Agents\runner`.
 - Another port: set the environment variable `DASH_PORT`.
 - To uninstall, delete the shortcuts and the vault folder (your notes in it are deleted too).
