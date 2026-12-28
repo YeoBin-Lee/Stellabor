@@ -21,7 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-Third-party files in "ASTRA Vault/030_Agents/runner" (three.min.js, OrbitControls.js,
+Third-party files in "Stellabor Vault/030_Agents/runner" (three.min.js, OrbitControls.js,
 EffectComposer.js, RenderPass.js, ShaderPass.js, UnrealBloomPass.js, CopyShader.js,
 LuminosityHighPassShader.js) are from three.js, Copyright 2010-2021 Three.js Authors,
 MIT License.

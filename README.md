@@ -1,10 +1,10 @@
-# ASTRA
+# Stellabor
 
-**Automated Scientific Task Research Architecture**
+**Scientific Team of Evidence-Linked LLM Agents for Better-Organized Research**
 
-**ASTRA is a research assistant for graduate students and researchers that runs on your own PC.** You describe a study, and a small team of AI agents works on it: they read what you have, plan the next step, do it, check the result and write it down as notes. You review the notes and make the decisions.
+**Stellabor is a research assistant for graduate students and researchers that runs on your own PC.** You describe a study, and a small team of AI agents works on it: they read what you have, plan the next step, do it, check the result and write it down as notes. You review the notes and make the decisions.
 
-You connect your own AI agent (Claude). ASTRA gives it a team, a schedule, a memory made of plain files, and rules against making things up.
+You connect your own AI agent (Claude). Stellabor gives it a team, a schedule, a memory made of plain files, and rules against making things up.
 
 ![Dashboard](docs/dashboard.png)
 
@@ -19,7 +19,7 @@ It is written for research in general. Its author works in clinical pharmacy, so
 ## How it works
 
 1. **Set up once.** Describe your research fields, then press **New study** and write its goal in one sentence.
-2. **Pick a team.** A study gets a lead and two or more members, for example an analyst and a writer. You choose their roles and AI models.
+2. **Pick a team.** A study gets a lead and one to six members, for example an analyst and a writer. You choose their roles and AI models.
 3. **Run a cycle.** Press **Run**, or switch the study on to run once a day:
    - the lead reads the study folder and assigns goals
    - members analyze in parallel, then carry out their part and create files
@@ -31,7 +31,7 @@ Everything is saved as Markdown in a normal folder with a git history, so you ca
 
 ## What you can do with it
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Automated study cycles** | A team moves a study forward one milestone at a time, as described above |
 | **Papers** | Finds recent papers for your research profile and writes a summary note for each |
@@ -40,12 +40,12 @@ Everything is saved as Markdown in a normal folder with a git history, so you ca
 | **Quality audit** | Checks the latest output for numbers without a source and claims without evidence |
 | **Your own jobs** | Tell an agent what to read, what to do and where to save it. Run it by hand or on a schedule |
 | **Your own teams** | Create, edit and remove teams and agents on screen: role, focus, AI model, read-only or write |
-| **Ask ASTRA** | Ask questions about your notes. If you also have Codex, both answer and review each other |
+| **Ask Stellabor** | Ask questions about your notes. If you also have Codex, both answer and review each other |
 | **Overview** | Schedule, to-dos, full-text search, token use and cost, and a 3D map of your notes |
 
 ![Manuscript Spider](docs/manuscript.png)
 
-ASTRA comes **empty**: it contains no research data. It does not replace your judgment, peer review or validated analysis software. Dedicated research tools will be added in later updates.
+Stellabor comes **empty**: it contains no research data. It does not replace your judgment, peer review or validated analysis software. Dedicated research tools will be added in later updates.
 
 ## Install (Windows 10/11)
 
@@ -60,7 +60,7 @@ Details: [INSTALL.md](INSTALL.md)
 Choose one:
 
 - **Claude Code login**: run `claude auth login` in a terminal and sign in with your own account.
-- **API key**: if you have an Anthropic API key, add it in ASTRA's Settings.
+- **API key**: if you have an Anthropic API key, add it in Stellabor's Settings.
 
 Usage is charged to your own account. Nothing runs on its own until you switch it on. You can set a daily token budget for each study.
 
@@ -72,4 +72,4 @@ Usage is charged to your own account. Nothing runs on its own until you switch i
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). ASTRA is a personal, unofficial project and is not affiliated with Anthropic, OpenAI, Google or Obsidian.
+MIT, see [LICENSE](LICENSE). Third-party code is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Stellabor is a personal, unofficial project and is not affiliated with Anthropic, OpenAI, Google or Obsidian.

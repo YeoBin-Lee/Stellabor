@@ -2,7 +2,7 @@
 
 ## Included in this repository
 
-**three.js r128** (`three.min.js`, `CopyShader.js`, `LuminosityHighPassShader.js`, `RenderPass.js`, `ShaderPass.js`, `UnrealBloomPass.js`, `EffectComposer.js` and `OrbitControls.js` in `ASTRA Vault/030_Agents/runner/`), unmodified. https://github.com/mrdoob/three.js
+**three.js r128** (`three.min.js`, `CopyShader.js`, `LuminosityHighPassShader.js`, `RenderPass.js`, `ShaderPass.js`, `UnrealBloomPass.js`, `EffectComposer.js` and `OrbitControls.js` in `Stellabor Vault/030_Agents/runner/`), unmodified. https://github.com/mrdoob/three.js
 
 ```
 The MIT License
