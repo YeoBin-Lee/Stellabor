@@ -1,0 +1,113 @@
+{
+  "_about": "Organization: division -> team -> member (agents: team). Agent ids are keys used by jobs.json, so rename members in the dashboard.",
+  "divisions": [
+    {
+      "id": "Executive",
+      "en": "",
+      "desc": "Assigns work, keeps divisions apart, archives approved versions"
+    },
+    {
+      "id": "Research",
+      "en": "",
+      "desc": "Your own research: projects in 010_Research, split by research team",
+      "folder": "010_Research"
+    },
+    {
+      "id": "Projects",
+      "en": "",
+      "desc": "External and client projects: 015_Projects",
+      "folder": "015_Projects"
+    },
+    {
+      "id": "Operations",
+      "en": "",
+      "desc": "Recurring chores: papers, daily notes, reports, schedule, quality audits"
+    }
+  ],
+  "teams": [
+    {
+      "name": "Executive",
+      "division": "Executive",
+      "lead": "Director",
+      "slug": "director",
+      "scope": "The whole vault: assigning work, division boundaries, approved archive",
+      "projects": []
+    },
+    {
+      "name": "Knowledge Team",
+      "division": "Operations",
+      "lead": "Literature Curator",
+      "slug": "knowledge-ops",
+      "scope": "020_Papers (inbox, summaries, index)",
+      "projects": []
+    },
+    {
+      "name": "Support Team",
+      "division": "Operations",
+      "lead": "Lab Logkeeper",
+      "slug": "ops-support",
+      "scope": "000_Home · 050_Reports · 060_Schedule · 070_Daily",
+      "projects": []
+    },
+    {
+      "name": "QA Team",
+      "division": "Operations",
+      "lead": "QA Lead",
+      "slug": "quality-assurance",
+      "scope": "Outputs across the vault: checks sources and numbers",
+      "projects": []
+    }
+  ],
+  "agents": [
+    {
+      "id": "Director",
+      "team": "Executive",
+      "avatar": "👑",
+      "role": "Oversees work, assigns tasks, archives approved versions"
+    },
+    {
+      "id": "Literature Curator",
+      "team": "Knowledge Team",
+      "avatar": "📚",
+      "role": "Sorts papers and writes summary notes"
+    },
+    {
+      "id": "Literature Scout",
+      "team": "Knowledge Team",
+      "avatar": "🔭",
+      "role": "Finds new papers"
+    },
+    {
+      "id": "Lab Logkeeper",
+      "team": "Support Team",
+      "avatar": "✍️",
+      "role": "Writes daily notes and tidies your work"
+    },
+    {
+      "id": "Report Editor",
+      "team": "Support Team",
+      "avatar": "🗞️",
+      "role": "Writes the weekly report"
+    },
+    {
+      "id": "QA Lead",
+      "team": "QA Team",
+      "avatar": "🧑‍💼",
+      "role": "Oversees outputs and the quality gate"
+    },
+    {
+      "id": "QA Auditor",
+      "team": "QA Team",
+      "avatar": "🔍",
+      "role": "Checks sources and numbers"
+    },
+    {
+      "id": "Manuscript Spider",
+      "team": "QA Team",
+      "avatar": "🕷️",
+      "role": "Marks hard-to-read spots and numbers without evidence in PDF and Word manuscripts (never invents or changes numbers, references or claims)",
+      "model": "sonnet",
+      "write": false
+    }
+  ]
+}
