@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stellabor · Settings</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root{--bg:#0c0f15;--panel:#141923;--panel-2:#1a2030;--line:#273046;--text:#eceef3;--text-2:#b0b7c5;--text-3:#8a93a6;--accent:#7c9cff;--accent-2:#a58bff;--bad:#ff7a7a;--ok:#38d07e;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 20px 48px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px;border-radius:10px}
+header h1{font-size:20px;margin:0;flex:1}
+header a{color:var(--accent);font-size:14px;text-decoration:none}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+h2{font-size:16px;margin:0 0 10px}
+p,li{color:var(--text-2);font-size:13.5px;line-height:1.6}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer}
+.opt input{margin-top:3px;accent-color:var(--accent);width:17px;height:17px}
+.opt b{display:block;font-size:14.5px}
+.opt span{font-size:13px;color:var(--text-2)}
+input[type=password]{width:100%;height:42px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:0 12px;font-size:14px;margin:6px 0 4px}
+button{height:42px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0b0e14;font-weight:700;font-size:14.5px;padding:0 18px;cursor:pointer;margin-top:8px}
+.msg{min-height:18px;font-size:13.5px;margin-top:8px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+code{background:var(--panel-2);padding:1px 6px;border-radius:5px}
+dl{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:0;font-size:13.5px}
+dt{color:var(--text-3)}dd{margin:0}
+select{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:0 8px;font-size:13.5px}
+input[type=checkbox]{accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="/assets/stellabor-64.png" alt=""><h1>Settings</h1><a href="/">← Dashboard</a></header>
+  <section>
+    <h2>Claude connection</h2>
+    <p>Stellabor’s agents work through the Claude Code installed on this PC. Usage is charged to <b>your own account</b>, chosen below.</p>
+    <form id="f">
+      <label class="opt"><input type="radio" name="m" value="login"><div><b>My Claude login (subscription)</b><span>In a terminal, run <code>claude auth login</code>, then Stellabor uses that account. Stellabor does not read or store your login.</span></div></label>
+      <label class="opt"><input type="radio" name="m" value="api_key"><div><b>My Anthropic API key</b><span>A key you created at console.anthropic.com. You pay API rates for what you use. The key is stored on this PC only.</span>
+        <input type="password" id="key" placeholder="sk-ant-… (only when changing it)" autocomplete="off"></div></label>
+      <button type="submit">Save</button>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+  </section>
+  <section>
+    <h2>Assistant features</h2>
+    <form id="pf">
+      <label class="opt"><input type="checkbox" id="p-brief"><div><b>Show the Today briefing first each day</b><span>The first time you open the dashboard each day, it shows to-dos, the timeline and AI guidance (one light-model call a day).</span></div></label>
+      <label class="opt"><input type="checkbox" id="p-awake"><div><b>Keep the PC awake while Stellabor is running</b><span>Stops the PC from sleeping. The screen still turns off as usual; closing the lid or pressing power still works. <span id="p-awake-st"></span></span></div></label>
+      <label class="opt"><input type="checkbox" id="p-gsync"><div><b>Sync Google Calendar and Gmail automatically (Claude connectors)</b><span>Fetches the Google Calendar and Gmail you linked on claude.ai at a set interval. Paused 23:00–07:00. About 2 minutes per sync.</span>
+        <span style="display:block;margin-top:8px">Interval <select id="p-gmin"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="360">6 hours</option></select></span></div></label>
+      <div class="msg" id="pmsg" role="status"></div>
+    </form>
+  </section>
+  <section>
+    <h2>Claude connection status</h2>
+    <dl id="auth"><dt>Checking</dt><dd>…</dd></dl>
+  </section>
+  <section>
+    <h2>Password</h2>
+    <p>To change or reset your password: in <code>030_Agents\runner</code>, run <code>py auth.py set-password</code> (logs out every device).</p>
+  </section>
+</main>
+<script>
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){fetch('/api/settings',{cache:'no-store'}).then(function(r){if(r.status===401){location.href='/login';return null}return r.json()}).then(function(d){if(!d)return;
+  document.querySelector('input[value="'+d.claude_auth+'"]').checked=true;
+  $('#key').placeholder=d.api_key_set?('Saved key …'+d.api_key_tail+' (only when changing it)'):'sk-ant-…';
+  var a=d.auth||{};$('#auth').innerHTML='<dt>Method</dt><dd>'+(d.claude_auth==='api_key'?'My API key':'My Claude login')+'</dd><dt>Status</dt><dd>'+(a.ok===true?'OK':a.ok===false?'Problem — '+esc(a.msg||''):'Not checked')+'</dd>';
+  var pr=d.prefs||{};$('#p-brief').checked=!!pr.briefing;$('#p-awake').checked=!!pr.keep_awake;$('#p-gsync').checked=!!pr.google_sync;$('#p-gmin').value=String(pr.google_sync_minutes||60);
+  var aw=d.awake||{};$('#p-awake-st').textContent=!aw.supported?'(not supported on this PC)':aw.on?'· active now':'';
+})}
+$('#f').addEventListener('submit',function(e){e.preventDefault();var m=(document.querySelector('input[name=m]:checked')||{}).value;
+  fetch('/api/settings/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({claude_auth:m,api_key:$('#key').value})}).then(function(r){return r.json()}).then(function(d){
+    var g=$('#msg');if(d.ok){g.className='msg ok';g.textContent='Saved — checking the Claude connection again.';$('#key').value='';setTimeout(load,4000)}else{g.className='msg bad';g.textContent=d.error||'Could not save'}})});
+function savePrefs(){var b={briefing:$('#p-brief').checked,keep_awake:$('#p-awake').checked,google_sync:$('#p-gsync').checked,google_sync_minutes:+$('#p-gmin').value};
+  fetch('/api/prefs/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(d){
+    var g=$('#pmsg');if(d.ok){g.className='msg ok';g.textContent='Saved.';setTimeout(load,800)}else{g.className='msg bad';g.textContent=d.error||'Could not save'}})}
+['#p-brief','#p-awake','#p-gsync','#p-gmin'].forEach(function(k){$(k).addEventListener('change',savePrefs)});
+load();
+</script>
+</body>
+</html>
