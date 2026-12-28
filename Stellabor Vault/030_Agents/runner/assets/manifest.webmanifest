@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Stellabor",
+  "short_name": "Stellabor",
+  "description": "Research automation dashboard",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0f15",
+  "theme_color": "#0c0f15",
+  "icons": [
+    {"src": "/assets/stellabor-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/stellabor-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/assets/stellabor.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
