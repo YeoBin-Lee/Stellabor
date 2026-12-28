@@ -10,7 +10,6 @@
 030_Agents/runner/_schedule_state.json
 030_Agents/runner/_tray.log
 030_Agents/_status.json
-030_Agents/bridge_logs/
 020_Papers/originals/
 __pycache__/
 .obsidian/workspace*.json
