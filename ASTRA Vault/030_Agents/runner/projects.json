@@ -1,0 +1,20 @@
+{
+  "_about": "State of each project (on/sleep/off), division, team and daily budget. off = never runs on its own (you can still run it by hand). on = auto jobs follow their schedule and team jobs run once a day at 'at' (or collab_at). sleep = auto jobs only, once a day, with the light model. budget = tokens a day; over it, the project sleeps for the day. Project names are the project values in jobs.json ('Common' if none).",
+  "default_models": {
+    "light": "haiku",
+    "analysis": "sonnet",
+    "lead": "opus"
+  },
+  "collab_at": "10:00",
+  "projects": {
+    "Common": {
+      "state": "on",
+      "division": "Operations",
+      "team": [
+        "Knowledge Team",
+        "Support Team",
+        "QA Team"
+      ]
+    }
+  }
+}
