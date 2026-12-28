@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#0c0f15">
 <style>
 :root{--bg:#0c0f15;--panel:#141923;--panel-2:#1a2030;--line:#273046;--text:#eceef3;--text-2:#b0b7c5;--text-3:#8a93a6;--accent:#7c9cff;--accent-2:#a58bff;--bad:#ff7a7a;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f3f4f7;--panel:#fff;--panel-2:#f3f5f8;--line:#d9dee7;--text:#171b23;--text-2:#465063;--text-3:#626d80;--accent:#3b5ee8;--accent-2:#7a4fe0;--bad:#c62f3e;--ok:#137a45;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif}
 body{display:grid;place-items:center;padding:24px;background:radial-gradient(900px 600px at 50% 30%,#18213a 0%,var(--bg) 70%)}
@@ -28,7 +29,11 @@ button{width:100%;height:48px;border:0;border-radius:10px;background:linear-grad
 button:disabled{opacity:.55;cursor:wait}
 .err{min-height:20px;margin-top:12px;color:var(--bad);font-size:13.5px}
 .foot{margin-top:18px;font-size:12px;color:var(--text-3);line-height:1.5}
+:root[data-theme="light"] button{color:#fff}
+:root[data-theme="light"] body{background:var(--bg)}
+:root[data-theme="light"] .card{box-shadow:0 12px 36px rgba(20,30,60,.12)}
 </style>
+<script>try{if(localStorage.getItem('stellabor-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
 <main class="card">

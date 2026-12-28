@@ -111,7 +111,7 @@
       "auto": false,
       "phase": "Tidying",
       "review_required": false,
-      "prompt": "Tidy up the work the user did. Clues: (1) the files the user changed (gitdiff below), (2) the notes left in the inbox (inbox below). Reflect them in the research notes, deliverable cards and queue of the right project, and tick finished inbox items `- [x]`. Never invent work the user did not do.",
+      "prompt": "Tidy up the work the user did. Clues: (1) the files the user changed (gitdiff below), (2) the notes left in the inbox (inbox below). Reflect them in the research notes and deliverable cards of the right project, and tick finished inbox items `- [x]`. Never invent work the user did not do.",
       "auto_approve": true,
       "model": "haiku",
       "inputs": [

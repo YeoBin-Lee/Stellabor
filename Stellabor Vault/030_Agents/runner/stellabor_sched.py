@@ -72,15 +72,21 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
+def _is_date(v):
+    try: datetime.date.fromisoformat(v)
+    except ValueError: return False
+    return bool(DATE_RE.match(v))
+
+
 def _clean(item):
     t = str(item.get("title", "")).strip()
     if not t or len(t) > 200:
         raise SchedError("Title must be 1-200 characters")
     d = str(item.get("date", ""))
-    if not DATE_RE.match(d):
-        raise SchedError("Date must be YYYY-MM-DD")
+    if not _is_date(d):
+        raise SchedError("Enter a real date (YYYY-MM-DD)")
     end_date = str(item.get("end_date") or d)
-    if not DATE_RE.match(end_date) or end_date < d:
+    if not _is_date(end_date) or end_date < d:
         raise SchedError("End date is before the start")
     start, end = item.get("start") or "", item.get("end") or ""
     if start and not TIME_RE.match(start):
@@ -144,7 +150,7 @@ def _clean_todo(t):
     if not title or len(title) > 200:
         raise SchedError("A to-do must be 1-200 characters")
     due = str(t.get("due") or "")
-    if due and not DATE_RE.match(due):
+    if due and not _is_date(due):
         raise SchedError("Due date must be YYYY-MM-DD")
     return {"title": title, "due": due, "project": str(t.get("project") or "")[:80], "note": str(t.get("note") or "")[:2000]}
 

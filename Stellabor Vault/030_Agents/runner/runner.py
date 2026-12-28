@@ -20,6 +20,7 @@ from server import bus
 import stellabor_admin
 import stellabor_settings
 import evidence_gate
+import stellabor_decide
 stellabor_settings.apply_env()      # How to connect to Claude (my login or my API key), applied to every claude call from this process
 # If the Security Guidance plugin is installed, its hook also reviews the git diff after every claude -p reply.
 # Runner outputs are mostly notes and several sessions share one working tree, so it is switched off here by default.
@@ -58,7 +59,7 @@ def _claude_argv(args):
 RL_UNTIL = [0.0]
 def _is_rl(t):
     tl = (t or "").lower()
-    return ("session limit" in tl) or ("usage limit" in tl) or ("rate limit" in tl) or ("limit reached" in tl) or ("resets" in tl and "limit" in tl)
+    return ("session limit" in tl) or ("usage limit" in tl) or bool(re.search(r"\brate limit(?!ing)", tl)) or ("limit reached" in tl) or ("resets" in tl and "limit" in tl)
 PORT   = int(os.environ.get("DASH_PORT", "8765"))
 WD = {"mon":0,"tue":1,"wed":2,"thu":3,"fri":4,"sat":5,"sun":6}
 
@@ -313,8 +314,10 @@ def build_prompt(job, ctx):
             "and write the result where it belongs (finished work, not a draft). " + naming_rule() + "\n" + writing_rule(job) + "\n\n")
     ags = job.get("agents") or []
     pn = persona_note(agent_persona(job, agent_map().get(ags[0]) if ags else None))
-    return head + "[Task: %s]\n%s%s%s" % (job["title"], body, pn, ("\n\n" + ctx if ctx else ""))
+    return head + "[Task: %s]\n%s%s%s" % (job["title"], body, pn, ("\n\n" + ctx if ctx else "")) + DECISION_RULE
 
+DECISION_RULE = ("\n\n[Decisions] End your report with a section `## Decision needed`: one bullet per question that only the user can decide, "
+                 "each understandable on its own and with the options you see. Write `- none` if there is nothing to decide.")
 def naming_rule():
     return ("[File names] Start new work files with the date (YYMMDD), like `%s_topic.md`. Further versions on the same day get `_v2`; move earlier versions to `_old/` in the same folder. "
                "Templates, hub notes, indexes, paper summaries (Author-YYYY-keyword) and code files are exceptions.") % yymmdd()
@@ -349,10 +352,10 @@ def _summarize_event(ev):
 
 # ---------- Failure, login check, usage ----------
 AUTH_PAT = ("failed to authenticate", "oauth access token", "re-authenticate", "invalid api key",
-            "please run /login", "not logged in", "authentication_error", "401")
+            "please run /login", "not logged in", "authentication_error")
 def _is_auth(t):
     tl = (t or "").lower()
-    return any(k in tl for k in AUTH_PAT)
+    return any(k in tl for k in AUTH_PAT) or bool(re.search(r"(?<![\d.,])401(?![\d.,])", tl))
 def classify_result(res_ev, returncode, text):
     """(ok, kind); kind is '', 'auth', 'limit' or 'error', based on the last result event of stream-json."""
     is_err = bool(res_ev.get("is_error")) if res_ev else (returncode not in (0, None))
@@ -633,16 +636,16 @@ def changed_since_snapshot(before, start, after_paths, mtime=_mtime):
 # so that another session's work is not mixed in. The rest is recorded in the run log.
 EXECLOG = "030_Agents/run_log.md"          # a feed shared with other sessions: commit only this job's lines
 RUNNER_FILES = ["030_Agents/_status.json", "030_Agents/runner/_usage.jsonl",
-                "030_Agents/runner/_runs.jsonl", "030_Agents/runner/_schedule_state.json"]
+                "030_Agents/runner/_runs.jsonl", "030_Agents/runner/_schedule_state.json", "000_Home/queue.md"]
 # Output locations of jobs without a root (from the prompts in jobs.json). Folders end in '/', and * is a wildcard.
 # "outputs" in a job replaces these defaults (for jobs with a root it is added to root, scratch and note).
 JOB_OUTPUTS = {
     "collect-papers": ["020_Papers/_inbox.md"],
-    "summarize-papers": ["020_Papers/_inbox.md", "020_Papers/summaries/", "030_Agents/queue.md"],
+    "summarize-papers": ["020_Papers/_inbox.md", "020_Papers/summaries/"],
     "daily-note": ["070_Daily/"],
     "weekly-report": ["050_Reports/"],
     "quality-audit": [],
-    "tidy-work": ["000_Home/inbox.md", "030_Agents/queue.md", "030_Agents/project_queue.md", "070_Daily/",
+    "tidy-work": ["000_Home/inbox.md", "070_Daily/",
                  "010_Research/*/notes/*", "015_Projects/*/notes/*"],
 }
 OTHER_SESSION_MARK = "(Claude Code)"          # marks that interactive sessions add to run log lines: not this job's lines
@@ -757,6 +760,14 @@ def git_commit(msg, job):
         bus.activity("Director", "Commit failed: %s" % err.strip()[:120], "err")
     return ok, other
 
+def _collect_decisions(job, text, source=""):
+    """Puts the 'Decision needed' items of a report on the Decisions screen (000_Home/queue.md)."""
+    try:
+        n = stellabor_decide.collect(text, job_project(job), source)
+    except Exception as e:
+        bus.activity("Director", "Could not save the decisions: %s" % str(e)[:80], "err"); return
+    if n: bus.activity("Director", "%d decision%s for you" % (n, "" if n == 1 else "s"), "info")
+
 # ---------- Running jobs ----------
 def _commit_deliverable(job, ags, out_text, err):
     title = job["title"]; ts = now().strftime("%H%M"); day = yymmdd()
@@ -784,9 +795,11 @@ def _record_failure(job, ags, out, kind):
     return False
 
 def _fail_kind(out):
+    """Only error texts count: a finished report may well mention a 'rate limiting step' or a 'limit reached'."""
+    if not out.startswith("[error]"): return ""
     if out.startswith("[error][login]"): return "auth"
     if _is_rl(out): return "limit"
-    return "error" if out.startswith("[error]") else ""
+    return "error"
 
 def skip_run(job, why):
     """Not run; recorded in the run log as skipped (0 tokens)."""
@@ -846,7 +859,7 @@ def run_job(job, cfg, projs=None):
             bus.upsert_agent(aid, state="working", task=label, progress=None)
         bus.activity(ags[0] if ags else "Director", label, "info")
     prompt = (build_prompt_return(title, fill(job["prompt"]) + persona_note(agent_persona(job, agent)) + READONLY_NOTE
-                                  + (("\n\n" + ctx) if ctx else ""), brief=False)
+                                  + (("\n\n" + ctx) if ctx else "") + DECISION_RULE, brief=False)
               if ro else build_prompt(job, ctx))
     out = dispatch_claude_stream(prompt, on_step, model=model, readonly=ro,
                                  meta={"job": job["id"], "agent": ags[0] if ags else "", "project": job_project(job)})
@@ -857,6 +870,7 @@ def run_job(job, cfg, projs=None):
         return _record_failure(job, ags, out, kind)
     for aid in ags:
         bus.upsert_agent(aid, state="done", progress=1.0)
+    _collect_decisions(job, out)
     _commit_deliverable(job, ags, out, False)
     bus.activity(ags[-1] if ags else "Director", "Done · committed", "ok")
     return True
@@ -898,6 +912,7 @@ def _run_steps(job, cfg, steps, projs=None):
         allout.append("## [%s] %s\n%s" % (aid, lbl, out))
     if not any(not a.split("\n", 1)[1].startswith("[error]") for a in allout):
         return _record_failure(job, members, allout[-1].split("\n", 1)[1] if allout else "", "error")
+    _collect_decisions(job, "\n\n".join(allout))
     _commit_deliverable(job, members, "\n\n".join(allout), not ok_all)
     return ok_all
 
@@ -1054,6 +1069,8 @@ def _run_collab(job, cfg, projs=None):
     # the job's prompt is the team's mission
     mission = fill(job.get("prompt") or "")
     mis = ("\n\n[Mission of this job: keep to it in every round]\n" + mission) if mission.strip() else ""
+    if (VAULT / root / stellabor_decide.ANSWERS).exists():
+        mis += "\n\n[The user's decisions] Read `%s%s` first and follow it. Do not ask again about what is decided there." % (root, stellabor_decide.ANSWERS)
     if job.get("paper"):
         mis += "\n" + PAPER_RULE                            # manuscript jobs see the writing guide and check command every round
     lead_pn = persona_note(None if job.get("persona") is False else (job.get("lead_persona") or (lead_ag or {}).get("persona")))
@@ -1144,7 +1161,7 @@ def _run_collab(job, cfg, projs=None):
                 pr, ro = build_prompt_return(title + " · " + rnd, rp(rnd, r) + mis + pn + READONLY_NOTE, brief=False), True
             tasks.append((r["agent"], pr, pick_model(job, projs, "role", r, ag), dict(pmeta, agent=r["agent"]), ro))
         res = _parallel(tasks, timeout=(1800 if _ro else 3600))
-        if any(_is_rl(v) for v in res.values()): return abort("Parallel: " + rnd)
+        if any(_fail_kind(v) == "limit" for v in res.values()): return abort("Parallel: " + rnd)
         bad = {a: v for a, v in res.items() if v.startswith("[error]")}
         if len(bad) == len(res): return fail("Parallel: " + rnd, next(iter(bad.values()), "[error] no result"))
         last_of = {r["agent"]: ([x for x in rounds if r in roles_in_round(roles, x)] or [None])[-1] for r in roles}   # each member's last round
@@ -1171,7 +1188,7 @@ def _run_collab(job, cfg, projs=None):
         ps = ("As lead of the '%s' team, review `%s/%s_*`, the members' sections in `%s` and the files actually created or changed in this cycle, and write the verdict. "
               "You are read-only, so do not edit files. Return (1) '## Proposed milestone changes' (for `%smilestones.md`: met or not met per goal, evidence paths, next tasks) "
               "and (2) '## Synthesis' (progress against milestones, what was accepted or rejected and why, novelty, risks, **items a person must decide**), both short.") % (proj, scr, today, note, root)
-        synth = dispatch_claude_stream(build_prompt_return(title + " · synthesis", ps + mis + lead_pn, brief=False), lead_on, timeout=3600,
+        synth = dispatch_claude_stream(build_prompt_return(title + " · synthesis", ps + mis + lead_pn + DECISION_RULE, brief=False), lead_on, timeout=3600,
                                        model=lead_model, meta=dict(pmeta, agent=lead), readonly=True)
     else:
         ps = ("As lead of the '%s' team, review `%s/%s_*`, the members' sections in `%s` and the files **actually created or changed** in this cycle, and write the verdict. "
@@ -1179,13 +1196,14 @@ def _run_collab(job, cfg, projs=None):
               "(2) Resolve contradictions and duplicates between members' outputs, and as lead update the shared master note where needed. "
               "(3) Then return a short '## Synthesis' section (progress against milestones, what was accepted or rejected and why, novelty, risks, **items a person must decide**). "
               "The runner writes to the note `%s` itself, so do not touch that file.") % (proj, scr, today, note, root, note)
-        synth = dispatch_claude_stream(build_prompt_exec(title + " · synthesis", ps + mis + lead_pn), lead_on, timeout=3600,
+        synth = dispatch_claude_stream(build_prompt_exec(title + " · synthesis", ps + mis + lead_pn + DECISION_RULE), lead_on, timeout=3600,
                                        model=lead_model, meta=dict(pmeta, agent=lead))
     if synth.startswith("[error]"): return fail("synthesis", synth)
     _wnote(note, ("" if lead_ro else "## Synthesis\n\n") + synth, append=True)
     if gate is not None:
         _evidence_recheck(root, scr, today, note, synth, gate)
     bus.upsert_agent(lead, state="done", progress=1.0)
+    _collect_decisions(job, synth, note)
     _commit_deliverable(job, members, "Team cycle finished: %s" % note, False)
     bus.activity(lead, "Team cycle finished: note saved", "ok")
     return True
@@ -1503,14 +1521,16 @@ def _run_selected(jobs, cfg):
         if not jobs:
             break
         time.sleep(2)                       # short pause between cycles
-    bus.set_runner("idle", "Idle (waiting for Run)")
+    left = RL_UNTIL[0] - time.time()
+    if left > 0: bus.set_runner("stopped", "Usage limit reached. Automatic runs pause for %d min; press Run to try sooner" % max(1, round(left / 60)))
+    else: bus.set_runner("idle", "Idle (waiting for Run)")
 
 def exec_request(kind, arg):
     """Called by the dashboard: runs all, a team or one job by hand. One at a time."""
     if not BUSY.acquire(blocking=False):
         bus.activity("Director", "Already running: request ignored (stop it first or wait)", "err"); return
     try:
-        STOP[0] = False
+        STOP[0] = False; RL_UNTIL[0] = 0.0       # pressing Run tries again even while automatic runs wait for the usage limit
         if not auth_gate(force=True):
             bus.activity("Director", "Login needed: run `claude auth login` in a terminal, then try again", "err"); return
         agents, cfg = load_cfg()
@@ -1539,10 +1559,7 @@ def request_restart(force=False):
     """Ends the runner process; the tray watchdog restarts it with the new code within 15 seconds.
     Needed after editing runner.py (jobs.json is reloaded every cycle, code is not).
     Refuses while a job is running unless forced."""
-    from chat_service import service as chat_service
-    with chat_service.lock:
-        chat_busy = bool(chat_service.active)
-    if (BUSY.locked() or chat_busy) and not force:
+    if BUSY.locked() and not force:
         bus.activity("Director", "Restart refused: a job is running", "err")
         return False, "A job is running. Stop it first or force the restart."
     STOP[0] = True

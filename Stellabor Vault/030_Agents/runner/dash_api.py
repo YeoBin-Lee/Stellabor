@@ -3,7 +3,7 @@
 
 - project_stats(): notes, 14-day changes, last change, recent files and outputs per folder in 010_Research and 015_Projects
 - activity_feed(): _runs.jsonl plus the latest lines of run_log.md
-- decisions(): open items waiting for a person (→user/PI/author) in the queues
+- decisions(): open items waiting for a person in 000_Home/queue.md
 - list_files(): outputs and notes that can be opened from Stellabor
 - safe_path(): blocks anything outside the vault, hidden folders and secret files
 """
@@ -14,7 +14,6 @@ VAULT = HERE.parents[1]
 RUNLOG = HERE / "_runs.jsonl"
 JOBS_JSON = HERE / "jobs.json"
 EXECLOG = VAULT / "030_Agents" / "run_log.md"
-QUEUES = [VAULT / "030_Agents" / "queue.md", VAULT / "030_Agents" / "project_queue.md"]
 DEPS = (("010_Research", "Research"), ("015_Projects", "Projects"))   # Default division of a folder; the division in projects.json wins
 DEP_ALIAS = {"Research dept": "Research", "PM": "Projects", "Common": "Operations"}
 PROJECTS_JSON = HERE / "projects.json"
@@ -62,14 +61,14 @@ def rel(p):
     return pathlib.Path(p).resolve().relative_to(VAULT.resolve()).as_posix()
 
 def safe_path(relpath):
-    """Regular files inside the vault only. Refuses hidden folders (.git etc.) and secret file names. None if missing."""
+    """Regular files inside the vault only. Refuses hidden files and folders (.git, saved logins and keys) and secret file names. None if missing."""
     try:
         t = (VAULT / (relpath or "")).resolve()
         t.relative_to(VAULT.resolve())
     except Exception:
         return None
     parts = t.relative_to(VAULT.resolve()).parts
-    if not parts or any(x in SKIP_DIRS or x.startswith(".") for x in parts[:-1]) or DENY_NAMES.search(t.name):
+    if not parts or any(x in SKIP_DIRS or x.startswith(".") for x in parts) or DENY_NAMES.search(t.name):
         return None
     return t if t.is_file() else None
 
@@ -257,28 +256,14 @@ def activity_feed(days=14, limit=60):
 # ---------- Decisions waiting ----------
 PRI = (("🚨", "P0"), ("🔴", "P1"), ("🟠", "P2"), ("🆕", "P2"), ("🟢", "P3"), ("🔵", "P3"), ("⚠️", "P2"))
 def decisions():
-    out = []; today = datetime.date.today()
-    for q in QUEUES:
-        try: lines = q.read_text(encoding="utf-8").splitlines()
-        except Exception: continue
-        for i, line in enumerate(lines):
-            s = line.strip()
-            if not s.startswith("- [ ]") or "→" not in s or not re.search(r"→[^)]*(user|PI|author)", s): continue
-            m = re.search(r"\[(\d{4}-\d{2}-\d{2})", s); date = m.group(1) if m else None
-            p = re.search(r"\bP([0-3])\b", s); pri = "P" + p.group(1) if p else next((v for k, v in PRI if k in s[:12]), "P2")
-            body = _plain(re.sub(r"^- \[ \]\s*", "", s))
-            body = re.sub(r"^[^\w(\[~]+", "", body)                 # leading emoji
-            body = re.sub(r"^~~|~~", "", body)
-            body = re.sub(r"^\([^)]*\)\s*", "", body)                    # owner marks such as (→user)
-            body = re.sub(r"^\[[^\]]*\]\s*", "", body)                   # marks such as [2026-07-29 ... P0]
-            segs = [x.strip() for x in re.split(r" — |\. ", body) if x.strip()]
-            title = segs[0] if segs else body
-            if len(title) < 14 and len(segs) > 1: title = title + " — " + segs[1]
-            title = title[:120]
-            age = (today - datetime.date.fromisoformat(date)).days if date else None
-            out.append({"file": rel(q), "line": i + 1, "date": date, "age": age, "pri": pri, "title": title,
-                        "project": guess_project(s) or ("Common" if "PM_" not in q.name else None), "pm": "PM_" in q.name})
-    out.sort(key=lambda d: (d["pri"], -(d["age"] or 0)))
+    """Open items in 000_Home/queue.md, oldest first (written by the runner, or by hand as `- [ ] text`)."""
+    import stellabor_decide
+    today = datetime.date.today(); out = []
+    for d in stellabor_decide.items():
+        try: age = (today - datetime.date.fromisoformat(d["date"])).days if d["date"] else None
+        except ValueError: age = None
+        out.append(dict(d, age=age, pri="P1" if (age or 0) >= 7 else "P2", project=d["project"] or guess_project(d["title"]) or "Common"))
+    out.sort(key=lambda d: -(d["age"] or 0))
     return out
 
 # ---------- File list ----------

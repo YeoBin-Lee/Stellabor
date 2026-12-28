@@ -933,6 +933,19 @@ class PersonaTest(unittest.TestCase):
             self.p.start()
 
 
+class LimitWords(unittest.TestCase):
+    """A finished report that mentions limits is a success; only error texts pause the runner."""
+    def test_reports_are_not_errors(self):
+        for x in ("Absorption is the rate limiting step (flip-flop kinetics).", "Detection limit reached at 24 h.", "The counter resets at the limit.", "401 subjects were included"):
+            self.assertEqual(runner._fail_kind(x), "", x)
+
+    def test_real_errors(self):
+        self.assertEqual(runner._fail_kind("[error] You've hit your usage limit. Resets at 9pm"), "limit")
+        self.assertEqual(runner._fail_kind("[error] API rate limit exceeded"), "limit")
+        self.assertEqual(runner._fail_kind("[error] The rate limiting step failed to converge"), "error")
+        self.assertTrue(runner._is_auth("API Error: 401 unauthorized")); self.assertFalse(runner._is_auth("line 1401 failed"))
+
+
 if __name__ == "__main__":
     unittest.main()
 

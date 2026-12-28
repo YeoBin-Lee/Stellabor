@@ -8,6 +8,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
 :root{--bg:#0c0f15;--panel:#141923;--panel-2:#1a2030;--line:#273046;--text:#eceef3;--text-2:#b0b7c5;--text-3:#8a93a6;--accent:#7c9cff;--accent-2:#a58bff;--bad:#ff7a7a;--ok:#38d07e;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f3f4f7;--panel:#fff;--panel-2:#f3f5f8;--line:#d9dee7;--text:#171b23;--text-2:#465063;--text-3:#626d80;--accent:#3b5ee8;--accent-2:#7a4fe0;--bad:#c62f3e;--ok:#137a45;color-scheme:light}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif}
 main{max-width:640px;margin:0 auto;padding:32px 20px 48px;display:flex;flex-direction:column;gap:18px}
@@ -31,7 +32,9 @@ dl{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:0;font-size:
 dt{color:var(--text-3)}dd{margin:0}
 select{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:0 8px;font-size:13.5px}
 input[type=checkbox]{accent-color:var(--accent)}
+:root[data-theme="light"] button{color:#fff}
 </style>
+<script>try{if(localStorage.getItem('stellabor-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
 <main>

@@ -340,7 +340,7 @@ def vault_scan():
 def read_vault_file(rel):
     try:
         t = (VAULT / rel).resolve()
-        if str(t).startswith(str(VAULT.resolve())) and t.suffix == ".md" and t.exists():
+        if t.is_relative_to(VAULT.resolve()) and t.suffix == ".md" and t.exists():
             return t.read_text(encoding="utf-8")[:60000]
     except Exception:
         pass
@@ -348,14 +348,14 @@ def read_vault_file(rel):
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
-    def _chat_json(self, data, code=200):
+    def _json(self, data, code=200):
         self.send_response(code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode('utf-8'))
 
-    def _chat_local(self):
+    def _local(self):
         host = self.headers.get('Host', '')
         allowed = {'localhost:%d' % self.server.server_port,
                    '127.0.0.1:%d' % self.server.server_port}
@@ -373,14 +373,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if wants_html:
             self.send_response(302); self.send_header('Location', '/login'); self.send_header('Cache-Control', 'no-store'); self.end_headers()
         else:
-            self._chat_json({'ok': False, 'error': 'login required', 'login': '/login'}, 401)
+            self._json({'ok': False, 'error': 'login required', 'login': '/login'}, 401)
     def _public_get(self, p):
         if p == '/login':
             self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Cache-Control', 'no-store'); self.send_header('X-Frame-Options', 'DENY'); self.end_headers()
             self.wfile.write(LOGIN_HTML.read_bytes()); return
         if p == '/session/me':
-            return self._chat_json({'ok': True, 'authed': self._authed(), 'has_password': auth.has_password()})
+            return self._json({'ok': True, 'authed': self._authed(), 'has_password': auth.has_password()})
         if p in ('/favicon.ico', '/manifest.webmanifest') or p.startswith('/assets/'):
             name = {'/favicon.ico': 'stellabor.ico', '/manifest.webmanifest': 'manifest.webmanifest'}.get(p) or p[len('/assets/'):]
             f = (ASSETS / name).resolve()
@@ -395,7 +395,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             if p == '/session/setup':          # first password: only while none is set, and only from this PC (127.0.0.1)
                 if auth.has_password():
-                    return self._chat_json({'ok': False, 'error': 'A password is already set. To change it, run py auth.py set-password in a terminal'}, 409)
+                    return self._json({'ok': False, 'error': 'A password is already set. To change it, run py auth.py set-password in a terminal'}, 409)
                 auth.set_password(data.get('password', ''))
                 tok, ttl = auth.new_session(bool(data.get('remember')))
             elif p == '/session/login':
@@ -405,7 +405,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.send_response(200); self.send_header('Content-Type', 'application/json'); self.send_header('Set-Cookie', auth.clear_cookie()); self.end_headers()
                 self.wfile.write(b'{"ok": true}'); return
         except auth.AuthError as exc:
-            return self._chat_json({'ok': False, 'error': str(exc)}, 401)
+            return self._json({'ok': False, 'error': str(exc)}, 401)
         self.send_response(200); self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store'); self.send_header('Set-Cookie', auth.set_cookie(tok, ttl, bool(data.get('remember')))); self.end_headers()
         self.wfile.write(b'{"ok": true}')
@@ -418,8 +418,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         p = self.path.split('?')[0]
         if p in self.SESSION_POST:
-            if not self._chat_local():
-                return self._chat_json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
+            if not self._local():
+                return self._json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
             try:
                 size = int(self.headers.get('Content-Length', '0'))
                 data = json.loads(self.rfile.read(size).decode('utf-8')) if 0 < size <= 4000 else {}
@@ -429,47 +429,47 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self._authed():
             return self._deny(p)
         if p == '/api/manuscript/start':
-            if not self._chat_local():
-                return self._chat_json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
+            if not self._local():
+                return self._json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
             return self._manuscript_start()
         if p == '/api/settings/save':
-            if not self._chat_local():
-                return self._chat_json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
+            if not self._local():
+                return self._json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
             import stellabor_settings
             try:
                 size = int(self.headers.get('Content-Length', '0'))
                 data = json.loads(self.rfile.read(size).decode('utf-8')) if 0 < size <= 4000 else {}
                 res = stellabor_settings.save(str(data.get('claude_auth', '')), data.get('api_key') or None)
             except stellabor_settings.SettingsError as exc:
-                return self._chat_json({'ok': False, 'error': str(exc)}, 400)
+                return self._json({'ok': False, 'error': str(exc)}, 400)
             if bus.auth_hook:
                 threading.Thread(target=bus.auth_hook, daemon=True).start()   # check the Claude connection again with the new method
             bus.activity('Director', 'Claude connection: %s' % ('my API key' if res['claude_auth'] == 'api_key' else 'my Claude login'), 'info')
-            return self._chat_json(dict(res, ok=True))
+            return self._json(dict(res, ok=True))
         if p == '/api/prefs/save':
-            if not self._chat_local():
-                return self._chat_json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
+            if not self._local():
+                return self._json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
             import stellabor_settings
             try:
                 size = int(self.headers.get('Content-Length', '0'))
                 data = json.loads(self.rfile.read(size).decode('utf-8')) if 0 < size <= 4000 else {}
                 res = stellabor_settings.save_prefs(**{k: v for k, v in data.items() if k in stellabor_settings.PREFS})
             except (stellabor_settings.SettingsError, ValueError) as exc:
-                return self._chat_json({'ok': False, 'error': str(exc)}, 400)
+                return self._json({'ok': False, 'error': str(exc)}, 400)
             if bus.prefs_hook:
                 threading.Thread(target=bus.prefs_hook, args=(res,), daemon=True).start()   # apply keep-awake and similar settings at once
             bus.activity('Director', 'Assistant settings changed: %s' % ', '.join('%s=%s' % kv for kv in data.items() if kv[0] in res), 'info')
-            return self._chat_json(dict(prefs=res, ok=True))
-        if p != '/api/chat' and p not in self.ADMIN_POST and p not in self.SCHED_POST:
-            return self._chat_json({'ok': False, 'error': 'not found'}, 404)
-        if not self._chat_local():
-            return self._chat_json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
+            return self._json(dict(prefs=res, ok=True))
+        if p not in self.ADMIN_POST and p not in self.SCHED_POST and p != '/api/decision/answer':
+            return self._json({'ok': False, 'error': 'not found'}, 404)
+        if not self._local():
+            return self._json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
         if self.headers.get('Content-Type', '').split(';')[0].strip() != 'application/json':
-            return self._chat_json({'ok': False, 'error': 'application/json required'}, 415)
+            return self._json({'ok': False, 'error': 'application/json required'}, 415)
         try:
             size = int(self.headers.get('Content-Length', '0'))
             if not 0 < size <= 100000:
-                return self._chat_json({'ok': False, 'error': 'Invalid request size'}, 413)
+                return self._json({'ok': False, 'error': 'Invalid request size'}, 413)
             data = json.loads(self.rfile.read(size).decode('utf-8'))
             if not isinstance(data, dict):
                 raise ValueError('JSON object required')
@@ -477,13 +477,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._admin(p, data)
             if p in self.SCHED_POST:
                 return self._sched(p, data)
-            from chat_service import service
-            result = service.submit(data.get('message'), data.get('conversation_id'))
-            return self._chat_json(result, 202)
+            return self._decide(data)
         except (ValueError, TypeError) as exc:
-            return self._chat_json({'ok': False, 'error': str(exc)}, 400)
+            return self._json({'ok': False, 'error': str(exc)}, 400)
         except Exception:
-            return self._chat_json({'ok': False, 'error': 'Chat service failed; inspect local server logs'}, 500)
+            return self._json({'ok': False, 'error': 'The request failed'}, 500)
+
+    def _decide(self, data):
+        """The user's answer to a decision: ticked in the queue and, for a study, written to its decisions.md."""
+        import dash_api, stellabor_decide as X
+        d = next((x for x in X.items() if x["id"] == data.get('id')), {})
+        folder = next((p.get('folder') or '' for p in dash_api.project_stats().get('projects', []) if d.get('project') and p.get('id') == d['project']), '')
+        try:
+            res = X.answer(data.get('id'), data.get('text'), folder)
+        except X.DecideError as exc:
+            return self._json({'ok': False, 'error': str(exc)}, 400)
+        bus.activity('Director', 'Decision answered: %s' % d['title'][:80], 'ok')
+        return self._json(res)
 
     def _admin(self, p, data):
         """Write requests: new study, member edits, project budget. Validation is in stellabor_admin (AdminError -> 400)."""
@@ -517,13 +527,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 import dash_api; dash_api._cache.clear()        # refresh project list and stats at once
             except Exception:
                 pass
-            return self._chat_json(res, code)
+            return self._json(res, code)
         except stellabor_admin.AdminError as exc:
-            return self._chat_json({'ok': False, 'error': str(exc)}, 400)
+            return self._json({'ok': False, 'error': str(exc)}, 400)
         except FileExistsError as exc:
-            return self._chat_json({'ok': False, 'error': 'File or folder already exists, not overwritten: %s' % exc.filename}, 409)
+            return self._json({'ok': False, 'error': 'File or folder already exists, not overwritten: %s' % exc.filename}, 409)
         except Exception as exc:
-            return self._chat_json({'ok': False, 'error': 'Could not save: %s' % str(exc)[:200]}, 500)
+            return self._json({'ok': False, 'error': 'Could not save: %s' % str(exc)[:200]}, 500)
     def _sched(self, p, data):
         """Schedule tab writes: save and delete my events, Google connect, sync and disconnect. Validation is in sched (SchedError -> 400)."""
         import stellabor_sched as S
@@ -545,11 +555,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 res = {'ok': True, 'status': S.sync_async()}
             else:
                 res = S.disconnect()
-            return self._chat_json(dict(res, ok=res.get('ok', True)))
+            return self._json(dict(res, ok=res.get('ok', True)))
         except S.SchedError as exc:
-            return self._chat_json({'ok': False, 'error': str(exc)}, 400)
+            return self._json({'ok': False, 'error': str(exc)}, 400)
         except Exception as exc:
-            return self._chat_json({'ok': False, 'error': 'Failed: %s' % str(exc)[:200]}, 500)
+            return self._json({'ok': False, 'error': 'Failed: %s' % str(exc)[:200]}, 500)
 
     MS_MAX = 60 * 1024 * 1024                 # sent as base64, so 40 MB of file plus room
 
@@ -559,15 +569,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             size = int(self.headers.get('Content-Length', '0'))
         except ValueError:
-            return self._chat_json({'ok': False, 'error': 'Could not read the length'}, 400)
+            return self._json({'ok': False, 'error': 'Could not read the length'}, 400)
         if size <= 0 or size > self.MS_MAX:
-            return self._chat_json({'ok': False, 'error': 'The file is too large (over 40 MB)'}, 413)
+            return self._json({'ok': False, 'error': 'The file is too large (over 40 MB)'}, 413)
         try:
             data = json.loads(self.rfile.read(size).decode('utf-8'))
         except (ValueError, UnicodeDecodeError):
-            return self._chat_json({'ok': False, 'error': 'Could not read the request'}, 400)
+            return self._json({'ok': False, 'error': 'Could not read the request'}, 400)
         if not isinstance(data, dict):
-            return self._chat_json({'ok': False, 'error': 'Invalid request'}, 400)
+            return self._json({'ok': False, 'error': 'Invalid request'}, 400)
         try:
             if data.get('b64'):
                 raw = base64.b64decode(str(data['b64']), validate=True)
@@ -575,8 +585,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             else:
                 rel = str(data.get('path') or '').replace('\\', '/').lstrip('/')
                 src = (M.VAULT / rel).resolve()
-                if not str(src).startswith(str(M.VAULT.resolve())) or not src.is_file():
-                    return self._chat_json({'ok': False, 'error': 'Only files inside the vault'}, 400)
+                if not src.is_relative_to(M.VAULT.resolve()) or not src.is_file():
+                    return self._json({'ok': False, 'error': 'Only files inside the vault'}, 400)
             def notify(state, text, pct):
                 """State of the Manuscript Spider: every step on its brain node; start, finish and failure in the activity log."""
                 prog = None if pct is None else max(0.0, min(1.0, pct / 100.0))
@@ -586,11 +596,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             jid = M.start(src, llm=data.get('llm', True) is not False, model=str(data.get('model') or 'sonnet'),
                           rewrite=data.get('rewrite') is True, notify=notify)
         except (binascii.Error, ValueError):
-            return self._chat_json({'ok': False, 'error': 'Could not read the file'}, 400)
+            return self._json({'ok': False, 'error': 'Could not read the file'}, 400)
         except M.ManuscriptError as exc:
-            return self._chat_json({'ok': False, 'error': str(exc)}, 400)
+            return self._json({'ok': False, 'error': str(exc)}, 400)
         bus.activity(M.AGENT, 'Manuscript check started: %s' % pathlib.Path(src).name, 'info')
-        return self._chat_json({'ok': True, 'id': jid})
+        return self._json({'ok': True, 'id': jid})
 
     def _hdr(self, ctype, code=200):
         self.send_response(code)
@@ -605,21 +615,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if p in ('/settings', '/api/settings'):
             import stellabor_settings, stellabor_awake
             if p == '/api/settings':
-                return self._chat_json(dict(stellabor_settings.public(), prefs=stellabor_settings.prefs(), awake=stellabor_awake.status(), auth=bus.state.get('auth', {})))
+                return self._json(dict(stellabor_settings.public(), prefs=stellabor_settings.prefs(), awake=stellabor_awake.status(), auth=bus.state.get('auth', {})))
             self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Cache-Control', 'no-store'); self.end_headers()
             self.wfile.write(SETTINGS_HTML.read_bytes()); return
-        if p == '/api/chat':
-            if not self._chat_local():
-                return self._chat_json({'ok': False, 'error': 'Local same-origin requests only'}, 403)
-            try:
-                from chat_service import service
-                cid = parse_qs(urlparse(self.path).query).get('conversation_id', [''])[0]
-                return self._chat_json(service.snapshot(cid))
-            except (ValueError, TypeError) as exc:
-                return self._chat_json({'ok': False, 'error': str(exc)}, 400)
-            except Exception:
-                return self._chat_json({'ok': False, 'error': 'Chat state unavailable'}, 500)
-        elif p == '/api/manuscript':
+        if p == '/api/manuscript':
             import stellabor_manuscript as M
             q = parse_qs(urlparse(self.path).query)
             jid = q.get('id', [''])[0]
@@ -628,14 +627,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     since = int(q.get('since', ['0'])[0] or 0)
                 except ValueError:
                     since = 0
-                return self._chat_json(dict(M.job(jid, since, q.get('doc', [''])[0] == '1'), ok=True))
-            return self._chat_json({'ok': True, 'recent': M.recent(), 'llm': M.llm_available()})
+                return self._json(dict(M.job(jid, since, q.get('doc', [''])[0] == '1'), ok=True))
+            return self._json({'ok': True, 'recent': M.recent(), 'llm': M.llm_available()})
         elif p == '/api/search':
             if not self._authed():
                 return self._deny(p)
             import stellabor_search
             q = parse_qs(urlparse(self.path).query).get('q', [''])[0]
-            return self._chat_json(dict(results=stellabor_search.search(q, 20), **stellabor_search.status()))
+            return self._json(dict(results=stellabor_search.search(q, 20), **stellabor_search.status()))
         elif p == '/api/briefing':
             if not self._authed():
                 return self._deny(p)
@@ -643,17 +642,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
             try:
                 data = stellabor_brief.build(); stellabor_brief.ensure_ai(data)
                 if data['ai']['state'] == 'none' and data['prefs'].get('briefing'): data['ai']['state'] = 'running'
-                return self._chat_json(data)
+                return self._json(data)
             except Exception as exc:
-                return self._chat_json({'ok': False, 'error': 'Briefing failed: %s' % str(exc)[:200]}, 500)
+                return self._json({'ok': False, 'error': 'Briefing failed: %s' % str(exc)[:200]}, 500)
         elif p in ('/api/sched', '/api/google/status'):
             import stellabor_sched as S
             q = parse_qs(urlparse(self.path).query)
             try:
                 data = S.status() if p == '/api/google/status' else S.overview(q.get('from', [None])[0], q.get('to', [None])[0])
-                return self._chat_json(data)
+                return self._json(data)
             except Exception as exc:
-                return self._chat_json({'ok': False, 'error': str(exc)[:200]}, 500)
+                return self._json({'ok': False, 'error': str(exc)[:200]}, 500)
         elif p.startswith("/events"):
             self._hdr("text/event-stream"); self.send_header("Connection", "keep-alive"); self.end_headers()
             q = bus.subscribe()
@@ -723,7 +722,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
         elif p in ("/api/file", "/api/open"):
             import dash_api
-            if not self._chat_local():
+            if not self._local():
                 self._hdr("text/plain; charset=utf-8", 403); self.end_headers(); self.wfile.write("Local requests only".encode("utf-8")); return
             relp = unquote(parse_qs(urlparse(self.path).query).get("path", [""])[0])
             f = dash_api.safe_path(relp)
