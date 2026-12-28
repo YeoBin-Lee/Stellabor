@@ -1,3 +1,3 @@
 # Queue
 
-Items that agents hand over to a person (decisions, missing information) are listed here.
+Questions that agents hand over to you. Answer them on the Decisions screen, or add your own as `- [ ] text`.
