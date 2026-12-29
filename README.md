@@ -14,7 +14,7 @@ You connect your own AI agent (Claude). Stellabor gives it a team, a schedule, a
 - You explain the same background to an AI chat again and again.
 - You want AI help with papers, notes and drafts, but need to see where each statement came from.
 
-It is written for research in general. Its author works in clinical pharmacy, so some note templates cover PK/PD modeling and machine learning.
+It is not tied to one field. You tell it what you study, and you can edit the teams, jobs, note templates and writing guide to fit.
 
 ## How it works
 
