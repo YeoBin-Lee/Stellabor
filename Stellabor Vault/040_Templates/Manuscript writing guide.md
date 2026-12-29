@@ -18,8 +18,8 @@ The manuscript check and rewriting read this file. Edit it for your field and ta
 - Discussion: main result, difference from earlier work, limitations, meaning. Do not introduce numbers that are not in the results.
 
 ## §3 Strength of claims
-- Claim only what the design allows. Observational data show an association; a randomized trial can show an effect.
-- A disproportionality signal in spontaneous reports is neither an incidence nor a cause.
+- Claim only what the design allows. Observational data show an association; a controlled experiment can show an effect.
+- A correlation is not a cause.
 - Call a model's prediction a prediction, and say whether external data confirmed it.
 - "Not significant" does not mean "no difference".
 

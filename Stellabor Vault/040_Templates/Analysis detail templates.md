@@ -7,22 +7,40 @@ tags: [template]
 
 Blocks to paste into section 6 of a research note.
 
-## PK/PD modeling
+## Experiment
+
+```
+- **Question**: 
+- **Conditions**: (groups or settings, controls)
+- **Materials and equipment**: (with versions, lots or settings)
+- **Replicates**: n=___ (biological / technical / repeated runs)
+- **Procedure**: 
+- **Changes from the plan**: 
+
+| Condition | n | Result (mean ± SD) | Difference (95% CI) |
+|---|---|---|---|
+| control | | | |
+| | | | |
+
+- **What went wrong**: 
+- **Conclusion**: 
+```
+
+## Modeling and simulation
 
 ```
 - **Software**: 
-- **Dataset**: (file and version, subjects, observations)
-- **Structural model**: 
-- **Estimation method**: 
-- **Error model**: IIV / residual error
-- **Covariates**: 
+- **Data or inputs**: (file and version)
+- **Model**: (equations or structure, assumptions)
+- **Parameters**: (value, unit, source)
+- **Fitting or solver settings**: 
 
-| Parameter | Estimate | RSE% | IIV (CV%) | Shrinkage |
-|---|---|---|---|---|
-| | | | | |
+| Model | Fit or error | Compared with reference | Notes |
+|---|---|---|---|
+| reference | | | |
+| | | | |
 
-- **Fit**: ΔOFV = ___ (vs. reference model) | condition number ___
-- **Diagnostics**: GOF [ ] / VPC [ ] / NPDE [ ] / bootstrap [ ]
+- **Checks**: residuals [ ] / sensitivity [ ] / external data [ ]
 - **Conclusion**: chosen model = ___ / next = ___
 ```
 
@@ -30,7 +48,7 @@ Blocks to paste into section 6 of a research note.
 
 ```
 - **Task**: (classification / regression / survival / time series)  **Target**: 
-- **Data**: N=___, features=___ / split: (random, by time, by patient)
+- **Data**: N=___, features=___ / split: (random, by time, by subject)
 - **Class imbalance**: 
 - **Preprocessing**: 
 - **Models and hyperparameters**: 
@@ -45,32 +63,13 @@ Blocks to paste into section 6 of a research note.
 - **To reproduce**: seed=___ / code: `___` / commit: ___
 ```
 
-## Pharmacovigilance
-
-```
-- **Data source**: ___  Period: ___
-- **Drug**: ___  **Event (PT/SMQ)**: ___
-- **MedDRA version**: ___
-
-| Measure | Value | Threshold | Signal |
-|---|---|---|---|
-| ROR (95% CI) | | lower bound > 1 | |
-| PRR (χ²) | | ≥2, χ²≥4, n≥3 | |
-| IC (IC025) | | IC025 > 0 | |
-| EBGM (EB05) | | EB05 > 2 | |
-
-- **2×2 table**: a=___ b=___ c=___ d=___
-- **Confounding and sensitivity**: 
-- **Interpretation**: a signal does not show incidence or causation
-```
-
-## Statistics (clinical and observational)
+## Statistics
 
 ```
 - **Design**: 
-- **Population**: N=___ (___ vs ___)
+- **Sample**: N=___ (___ vs ___)
 - **Primary outcome**: ___  **Method**: ___
-- **Confounding**: (covariates, PSM, IPTW)
+- **Confounding**: (covariates, matching, weighting)
 
 | Comparison | Effect size (95% CI) | p |
 |---|---|---|

@@ -30,7 +30,7 @@ tags: []
 
 ## 3. Data and methods
 - Data source: 
-- Population and period: 
+- Sample or materials, and period: 
 - Analysis plan: 
 - Tools and environment: 
 

@@ -18,7 +18,7 @@ tags: []
 # {{title}}
 
 > [!info]- How to use (delete when done)
-> - **design**: RCT · cohort · case-control · cross-sectional · case series · modeling · systematic review · meta-analysis · guideline · review
+> - **design**: experiment · randomized trial · observational study · survey · qualitative study · modeling or simulation · systematic review · meta-analysis · guideline · review
 > - **field**: one of the fields in `030_Agents/runner/research_profile.md`
 > - **studies**: link your own studies with `[[ ]]`
 > - **importance**: ⭐ (reference) to ⭐⭐⭐⭐⭐ (essential)
@@ -32,11 +32,11 @@ tags: []
 | Item | Content |
 |---|---|
 | Design | |
-| Population (N) | |
-| Drug or intervention | |
+| Sample or material (N) | |
+| Exposure, intervention or method | |
 | Comparator | |
 | Main outcomes | |
-| Follow-up | |
+| Period or follow-up | |
 
 ## 2. Background and question
 - 
