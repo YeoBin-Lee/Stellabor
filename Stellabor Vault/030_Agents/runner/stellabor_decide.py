@@ -23,9 +23,13 @@ class DecideError(Exception):
     pass
 
 
-def _one(s, n=300):
+def _one(s, n=900):
     s = re.sub(r"\s+", " ", re.sub(r"\*\*|__|`", "", s or "")).strip(" -–—·:")
-    return s if len(s) <= n else s[:n - 1].rstrip() + "…"
+    if len(s) <= n:
+        return s
+    cut = s[:n]
+    stop = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("; "))      # cut at a sentence end, so the question stays readable
+    return (cut[:stop + 1] if stop > n * .5 else cut.rstrip() + "…").rstrip()
 
 
 def extract(text):

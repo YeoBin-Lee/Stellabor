@@ -33,6 +33,13 @@ class Extract(unittest.TestCase):
         self.assertEqual(len(X.extract("## Decision needed\n" + "\n".join("- q%d" % i for i in range(30)))), X.MAX_PER_RUN)
 
 
+    def test_long_question_keeps_whole_sentences(self):
+        q = "Should the hub note be filled in? " + "The goal does not require it. " * 40
+        got = X.extract("## Decision needed\n- " + q)[0]
+        self.assertLessEqual(len(got), 900); self.assertTrue(got.endswith(".")); self.assertNotIn("…", got)
+        self.assertEqual(X.extract("## Decision needed\n- " + "x" * 2000)[0][-1], "…")
+
+
 class Queue(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.TemporaryDirectory(); self.v = pathlib.Path(self.t.name)

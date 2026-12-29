@@ -523,6 +523,7 @@ Problems of design, analysis or interpretation. End each with "Request: ..." say
 Numbered, 1-2 lines each.
 
 ## 5. Sentence rewrites (the 8-12 with the most effect)
+A rewrite must not add facts that are not in the manuscript (for example 'prospective', a sample size or a method). Write `[AUTHOR: ...]` where information is missing.
 - **Where**: (page/paragraph or the first few words)
 - Original: `...`
 - Rewrite: `...`

@@ -821,7 +821,10 @@ class RealOrgConfigTest(unittest.TestCase):
         self.assertEqual({a["team"] for a in adoc["agents"]} - set(teams), set(), "members of unregistered teams")
         for t in teams.values():
             self.assertIn(t["division"], divs, t["name"])
-            self.assertIn(t["lead"], {a["id"] for a in adoc["agents"] if a["team"] == t["name"]}, t["name"])
+            mem = {a["id"] for a in adoc["agents"] if a["team"] == t["name"]}
+            if not mem:
+                self.assertNotIn("lead", t, t["name"]); continue      # a team with no members yet: allowed, and it has no lead
+            self.assertIn(t.get("lead"), mem, t["name"])
         self.assertEqual(len({t["slug"] for t in teams.values()}), len(teams))
         for name, pr in projs.items():
             self.assertIn(pr.get("division"), divs, name)
@@ -944,6 +947,21 @@ class LimitWords(unittest.TestCase):
         self.assertEqual(runner._fail_kind("[error] API rate limit exceeded"), "limit")
         self.assertEqual(runner._fail_kind("[error] The rate limiting step failed to converge"), "error")
         self.assertTrue(runner._is_auth("API Error: 401 unauthorized")); self.assertFalse(runner._is_auth("line 1401 failed"))
+
+
+class ReportText(unittest.TestCase):
+    """Only the final report goes into the notes, not the running commentary before it."""
+    def test_report(self):
+        r = "## Synthesis\nM1 is met."
+        self.assertEqual(runner.report_of(r, "Let me read the file.\n" + r), r)
+        long = "The model was fitted. " * 30
+        self.assertEqual(runner.report_of(long, "Let me look.\n" * 80 + long), long.strip())
+        full = "## Results\n" + long + "\nDone."
+        self.assertEqual(runner.report_of("Done.", full), full)          # the report came before the last tool call
+        self.assertEqual(runner.report_of("", full), full)
+
+    def test_design_assigns_members_only(self):
+        self.assertIn("not to yourself", runner.ASSIGN_RULE)
 
 
 if __name__ == "__main__":

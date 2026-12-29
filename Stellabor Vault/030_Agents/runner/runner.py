@@ -561,7 +561,7 @@ def dispatch_claude_stream(prompt, on_step, timeout=1800, model=None, meta=None,
     own_key = bool((env_extra or {}).get("ANTHROPIC_API_KEY"))   # authentication of this job, independent of the plan login
     if ok:
         if AUTH["ok"] is not True and not own_key: auth_mark_ok()
-        return res
+        return report_of(tail, res)
     msg = (tail or res).strip()[:1200]
     if kind == "auth" and own_key:       # the job's key expired or was revoked: fail only this job, do not pause the others
         return "[error][API key] The job's API key was rejected (expired or revoked?). Create a new key in the Console and run `py stellabor_settings.py set-key`. " + msg
@@ -572,6 +572,12 @@ def dispatch_claude_stream(prompt, on_step, timeout=1800, model=None, meta=None,
     if rc == 2:
         return "[error] Timed out (%d s): one cycle went over the limit. Split the work or raise the job's timeout. " % timeout + msg[:400]
     return "[error] " + msg
+def report_of(last, full):
+    """The report to keep: the agent's last message. Everything it said ('Let me read the file...') is used only when
+    the last message is too short to be the report, e.g. when the report came before a final tool call."""
+    last = (last or "").strip()
+    if len(last) >= 400 or len(last) >= .5 * len(full) or re.search(r"^#{1,3} ", last, re.M): return last or full
+    return full
 def dispatch_claude(prompt):
     extra = os.environ.get("CLAUDE_ARGS", "--dangerously-skip-permissions").split()
     argv = _claude_argv(["-p"] + extra)   # prompt goes through stdin
@@ -1044,6 +1050,9 @@ def write_pack(job, body, h):
                 "# %s context pack\n\n%s" % (h, now().isoformat(timespec="minutes"), job.get("project", ""), body))
     return rel
 
+ASSIGN_RULE = (" After your design, only the members work, all at the same time, and then you write the synthesis. So assign every file of this cycle to a member, not to yourself; "
+               "give each file exactly one owner; and if one step needs the result of another, give the whole chain to one member, because members cannot wait for each other. "
+               "Tell the other members what they can do on their own meanwhile (for example checks, a literature note or a draft that does not need the result).")
 def _run_collab(job, cfg, projs=None):
     projs = load_projects() if projs is None else projs
     amap = agent_map()
@@ -1102,11 +1111,11 @@ def _run_collab(job, cfg, projs=None):
     if reuse:
         p0 = ("As lead of the '%s' team, first read the context pack `%s` (project summary, reused because the folder is unchanged) and `%s%s` (verdicts of the last cycle), "
               "then open only the files you need and work out the current progress and next milestone (do not scan the whole folder again). With the milestone update in mind, "
-              "return a short section '## Cycle goals, milestones and assignments' (measurable goals + focus for each member).") % (proj, prel, root, MILESTONE)
+              "return a short section '## Cycle goals, milestones and assignments' (measurable goals + focus for each member).") % (proj, prel, root, MILESTONE) + ASSIGN_RULE
         bus.activity(lead, "Context pack reused (folder unchanged)", "info")
     else:
         p0 = ("As lead of the '%s' team, read the outputs and notes in `%s` and work out the current progress and next milestone. "
-              "With what goes into `%smilestones.md` in mind, return a short section '## Cycle goals, milestones and assignments' (measurable goals + focus for each member).") % (proj, root, root)
+              "With what goes into `%smilestones.md` in mind, return a short section '## Cycle goals, milestones and assignments' (measurable goals + focus for each member).") % (proj, root, root) + ASSIGN_RULE
         if use_pack:
             p0 += (" Before it, write a section '## Context pack' that members will read instead of the whole folder: "
                    "goal and current state, key file paths with one line each (about 10), confirmed numbers with their source paths, open problems and risks. At most 600 words, nothing made up.")
@@ -1137,7 +1146,7 @@ def _run_collab(job, cfg, projs=None):
             return ("You are '%s' (focus [%s]). Read the other members' analyses in `%s/%s_*_analysis.md` and return short questions and criticism about gaps, weak points and overstated novelty, with answers to counterarguments.") % (a, f, scr, today)
         # anything else (run, write, revise, finalize ...) is an execution round that produces real outputs
         return ("You are on the '%s' team as '%s'. Focus=[%s]. In 'Cycle goals, milestones and assignments' of `%s`, find the **goal assigned to you**, "
-                "and using your analysis in `%s/%s_%s_analysis.md` and %s, **carry out that goal in this round and create output files**. "
+                "and using your analysis in `%s/%s_%s_analysis.md` and %s, **carry out that goal in this round and create output files**. Do not do work assigned to someone else, even if its file is not there yet. "
                 "This is the '%s' round. Do not stop at a description: if a script is needed, write and run it; if a document is needed, write the file. "
                 "For anything unfinished, give the reason and next action, and list what a person must decide under 'Decision needed'.") % (proj, a, f, note, scr, today, a, src, rnd)
 
@@ -1596,6 +1605,11 @@ def _auto_scheduler(interval=300):
             pass
         time.sleep(interval)
 
+def save_history(msg, paths):
+    """Records changes made on the dashboard (new study, teams, jobs, answers) in the git history. Best effort."""
+    try: return bool(_commit_tree(msg, [p for p in paths if (VAULT / p).exists()], {})[0])
+    except Exception: return False
+
 def _assistant_hooks():
     """Assistant features: keep awake, instant settings, Google sync and the search index in the background."""
     import stellabor_awake, stellabor_sched, stellabor_search
@@ -1611,6 +1625,7 @@ def app_mode():
     bus.restart_hook = request_restart
     bus.auth_hook = lambda: auth_check(force=True)
     bus.project_hook = set_project_state
+    bus.history_hook = save_history
     _assistant_hooks()
     bus.set_runner("idle", "Idle (waiting for Run)")
     _auth_publish()

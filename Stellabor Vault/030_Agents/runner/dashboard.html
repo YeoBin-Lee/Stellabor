@@ -250,7 +250,7 @@ svg.i.sm{width:15px;height:15px}
 .sugg .add{background:var(--ok-bg);color:var(--text)} .sugg .add::before{content:"+ ";color:var(--ok);font-weight:800}
 .sugg .del{background:var(--bad-bg);color:var(--text-3);text-decoration:line-through} .sugg .del::before{content:"− ";color:var(--bad);font-weight:800}
 .sugg .acts{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
-.dec{padding:14px 18px;border-top:1px solid var(--line)}.dec:first-child{border-top:0}.dec .t{font-weight:600;line-height:1.5}.dec .s{font-size:13px;color:var(--text-3);margin:3px 0 10px}.dec .s a{color:var(--accent);cursor:pointer}
+.dec{padding:14px 18px;border-top:1px solid var(--line)}.dec:first-child{border-top:0}.dec .t{font-weight:600;line-height:1.5;white-space:pre-wrap}.dec .s{font-size:13px;color:var(--text-3);margin:3px 0 10px}.dec .s a{color:var(--accent);cursor:pointer}
 .dec .a{display:flex;gap:8px}.dec input{flex:1;min-width:0;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2,var(--bg));color:var(--text);font:inherit;font-size:14px}
 .logl .it{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
 .logl .it:last-child{border-bottom:0}
@@ -2448,6 +2448,10 @@ document.addEventListener('click',function(e){var b=e.target.closest('#lv-rep');
 
 loadAll().then(function(){ var h=(location.hash||'').slice(1).split('/'); var v=h[0], arg=h[1]?decodeURIComponent(h[1]):undefined;
   if(v==='pdetail'&&arg) openProj(arg); else if(v==='files'&&arg) { go('files'); openFile(arg); } else if(titles[v]&&v!=='home') go(v); else J('/api/settings').then(function(st){go((st.prefs||{}).briefing!==false&&!bfSeen()?'brief':'home')}).catch(function(){go('home')}); });
+window.addEventListener('hashchange',function(){   // the address bar is a way into a screen too: typed, bookmarked, or Back
+  var h=(location.hash||'').slice(1).split('/'), v=h[0], arg=h[1]?decodeURIComponent(h[1]):undefined;
+  if(v==='pdetail'&&arg){ if(cur!==arg) openProj(arg); } else if(v==='files'&&arg){ go('files'); openFile(arg) } else if(titles[v]&&curView()!==v) go(v);
+});
 connect();
 </script>
 </body>

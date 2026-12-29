@@ -82,6 +82,7 @@ class Bus:
         self.prefs_hook = None    # set by the runner: prefs_hook(prefs) applies settings at once
         self.restart_hook = None  # set by the runner: restart_hook(force) ends the process (the tray watchdog restarts it)
         self.auth_hook = None     # set by the runner: auth_hook() re-checks the login (True/False)
+        self.history_hook = None  # set by the runner: history_hook(message, paths) commits dashboard changes to git
         self.project_hook = None  # set by the runner: project_hook(name, state) updates projects.json
         self.state = {
             "updated": now_iso(),
@@ -493,6 +494,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except X.DecideError as exc:
             return self._json({'ok': False, 'error': str(exc)}, 400)
         bus.activity('Director', 'Decision answered: %s' % d['title'][:80], 'ok')
+        if bus.history_hook:
+            bus.history_hook('dashboard: decision answered', [X.QUEUE] + ([res['saved']] if res.get('saved') else []))
         return self._json(res)
 
     def _admin(self, p, data):
@@ -523,6 +526,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if p == '/api/agent/delete':
                     bus.state['agents'] = [a for a in bus.state.get('agents', []) if a.get('id') != res['id']]; bus.push_state()
                 bus.activity('Director', 'Settings changed: %s %s' % (p.split('/')[2], p.split('/')[3] + ' ' + str(res.get('id') or res.get('team') or '')), 'info')
+            if code == 200 and res.get('ok') and not res.get('dry_run') and bus.history_hook:
+                bus.history_hook('dashboard: %s %s' % (' '.join(p.split('/')[2:4]), res.get('name') or res.get('id') or res.get('team') or ''),
+                                 ['030_Agents/runner/%s.json' % x for x in ('agents', 'jobs', 'projects', 'roadmap')] + ['030_Agents/run_log.md']
+                                 + [f for f in res.get('files') or [] if not f.endswith('/')])
             try:
                 import dash_api; dash_api._cache.clear()        # refresh project list and stats at once
             except Exception:
