@@ -1,3 +1,3 @@
 # 025_Regulatory
 
-Regulatory documents and guidelines.
+Rules, permits, ethics documents and guidelines.
