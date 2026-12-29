@@ -27,7 +27,7 @@ It is written for research in general. Its author works in clinical pharmacy, so
    - the lead writes the summary and updates the milestones, and anything that failed the check is marked *unverified*
 4. **Decide.** Questions that need you appear under **Decisions**. Type your answer there, and the next cycle continues from it.
 
-Everything is saved as Markdown in a normal folder with a git history, so you can open it in [Obsidian](https://obsidian.md), edit it, or go back.
+Everything is saved as Markdown in a normal folder, so you can open it in [Obsidian](https://obsidian.md) and edit it. What the agents and the dashboard change is recorded in a git history, so you can go back.
 
 ## What you can do with it
 
