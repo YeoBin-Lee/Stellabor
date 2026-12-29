@@ -126,7 +126,7 @@ class TodoTest(unittest.TestCase):
         p = mock.patch.object(stellabor_sched, "STORE", tmpfile(self, "_stellabor_events.json")); p.start(); self.addCleanup(p.stop)
 
     def test_add_done_delete_and_order(self):
-        a = stellabor_sched.save_todo({"title": "Reply to email", "project": "DrugX-PopPK"})
+        a = stellabor_sched.save_todo({"title": "Reply to email", "project": "Client-Survey"})
         b = stellabor_sched.save_todo({"title": "Model analysis", "due": "2026-10-30"})
         self.assertEqual([t["title"] for t in stellabor_sched.list_todos()], ["Model analysis", "Reply to email"])   # dated ones first
         stellabor_sched.set_todo_done(a["id"])

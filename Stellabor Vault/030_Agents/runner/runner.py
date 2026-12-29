@@ -227,7 +227,7 @@ WRITING_RULE = ("[Writing] Write so that a person understands it on first readin
                 "trailing ', highlighting ...' clauses and em dashes. "
                 "Say what was shown (numbers, comparisons) instead of adding emphasis. Do not force synonyms, and do not change hedges, statistics or the strength of a claim. "
                 "If a length limit, style guide or template applies, follow it and write this way within it.")
-PAPER_RULE = ("[Manuscript] Aim for the level of Nature, The Lancet, NEJM, JAMA, BMJ or a JCR top-5% journal. "
+PAPER_RULE = ("[Manuscript] Aim for the level of a leading journal in the manuscript's field. "
               "Before writing or editing a manuscript (including abstract, response letter and cover letter), read `040_Templates/Manuscript writing guide.md` and follow it (check yourself against §9). "
               "After writing, check the file with `py 030_Agents/runner/stellabor_manuscript.py <manuscript> --no-llm --trace <evidence files>`, "
               "fix the 🔴 and 🟡 findings and numbers without evidence, then finish. Do not add numbers or references that are not in the evidence files.")
@@ -944,7 +944,7 @@ def build_prompt_exec(title, body, scope=None):
     head = ("You are an agent that runs automatically (headless, no user to answer). Carry out the task below now, to the end. Never ask back. "
             "cwd is the vault root. **This is an execution round: produce real outputs, not a description.** "
             "Read the files you need, and create, edit and run what is needed yourself. "
-            "[Rules] Never invent data or numbers (mark 'unconfirmed' or 'unverified'; label synthetic or toy results 'not clinical values, unverified'). "
+            "[Rules] Never invent data or numbers (mark 'unconfirmed' or 'unverified'; label synthetic or toy results 'synthetic, not real data'). "
             "Work inside the vault is approved in advance: finish it without waiting for approval. "
             "Do not do anything that leaves the vault (sending email, submitting, filing) and do not delete files; record these under 'Decision needed'. ")
     if scope:
@@ -1415,7 +1415,7 @@ def demo():
                       "Working": [], "Review": [], "Approved": []})
     bus.activity("Director", "Daily round started: assigning work", "info")
     time.sleep(1)
-    plan = [("Literature Scout","Literature scan","Collecting","Looking for new papers in PubMed"),
+    plan = [("Literature Scout","Literature scan","Collecting","Looking for new papers"),
             ("Literature Curator","Sorting and summarizing","Sorting","Sorting new papers and writing summaries"),
             ("Research Lead","Developing the study","Research","Cycle design"),
             ("Modeler","Checking numbers","Research","Checking update equations"),

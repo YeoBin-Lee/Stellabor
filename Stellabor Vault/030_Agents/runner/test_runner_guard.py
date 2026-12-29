@@ -224,7 +224,7 @@ class TempVault:
 class CreateProjectTest(unittest.TestCase):
     def setUp(self):
         self.tv = TempVault(self)
-        self.spec = {"name": "Renal impairment PK", "dep": "Research", "goal": "Extrapolate exposure in renal impairment from adult PK", "team": "small",
+        self.spec = {"name": "Sleep and memory", "dep": "Research", "goal": "Find how sleep loss changes recall", "team": "small",
                      "state": "on", "budget": "Medium", "at": "11:00"}
 
     def snapshot(self):
@@ -234,29 +234,29 @@ class CreateProjectTest(unittest.TestCase):
         before = self.snapshot()
         res = stellabor_admin.create_project(self.spec, dry_run=True)
         self.assertTrue(res["ok"]); self.assertEqual(res["conflicts"], [])
-        self.assertIn("010_Research/Renal impairment PK/Renal impairment PK.md", res["files"])
-        self.assertFalse((self.tv.vault / "010_Research" / "Renal impairment PK").exists())
+        self.assertIn("010_Research/Sleep and memory/Sleep and memory.md", res["files"])
+        self.assertFalse((self.tv.vault / "010_Research" / "Sleep and memory").exists())
         self.assertEqual(before, self.snapshot())
 
     def test_create_registers_everything(self):
         res = stellabor_admin.create_project(self.spec)
         self.assertTrue(res["ok"])
-        d = self.tv.vault / "010_Research" / "Renal impairment PK"
-        hub = (d / "Renal impairment PK.md").read_text(encoding="utf-8")
-        self.assertIn("type: research overview", hub); self.assertIn('study: "Renal impairment PK"', hub)
-        self.assertIn("Extrapolate exposure in renal impairment from adult PK", hub); self.assertNotIn("{{", hub)
-        self.assertIn("# Renal impairment PK milestones", (d / "milestones.md").read_text(encoding="utf-8"))
+        d = self.tv.vault / "010_Research" / "Sleep and memory"
+        hub = (d / "Sleep and memory.md").read_text(encoding="utf-8")
+        self.assertIn("type: research overview", hub); self.assertIn('study: "Sleep and memory"', hub)
+        self.assertIn("Find how sleep loss changes recall", hub); self.assertNotIn("{{", hub)
+        self.assertIn("# Sleep and memory milestones", (d / "milestones.md").read_text(encoding="utf-8"))
         self.assertTrue((d / "notes").is_dir())
-        job = next(j for j in self.tv.read("jobs.json")["jobs"] if j["id"] == "Renal impairment PK-auto")
-        self.assertEqual((job["mode"], job["project"], job["root"], job["lead_model"]), ("collab", "Renal impairment PK", "010_Research/Renal impairment PK/", "opus"))
-        self.assertEqual(len(job["roles"]), 2); self.assertEqual(job["note"], "010_Research/Renal impairment PK/notes/{yymmdd}_auto.md")
-        team = [a for a in self.tv.read("agents.json")["agents"] if a["team"] == "Renal impairment PK Team"]
+        job = next(j for j in self.tv.read("jobs.json")["jobs"] if j["id"] == "Sleep and memory-auto")
+        self.assertEqual((job["mode"], job["project"], job["root"], job["lead_model"]), ("collab", "Sleep and memory", "010_Research/Sleep and memory/", "opus"))
+        self.assertEqual(len(job["roles"]), 2); self.assertEqual(job["note"], "010_Research/Sleep and memory/notes/{yymmdd}_auto.md")
+        team = [a for a in self.tv.read("agents.json")["agents"] if a["team"] == "Sleep and memory Team"]
         self.assertEqual(len(team), 3)
-        self.assertEqual(self.tv.read("roadmap.json")["tracks"][-1]["name"], "Renal impairment PK")
-        pr = self.tv.read("projects.json")["projects"]["Renal impairment PK"]
-        self.assertEqual((pr["state"], pr["division"], pr["team"], pr["budget"], pr["at"]), ("on", "Research", "Renal impairment PK Team", stellabor_admin.BUDGETS["Medium"], "11:00"))
-        tm = next(t for t in self.tv.read("agents.json")["teams"] if t["name"] == "Renal impairment PK Team")
-        self.assertEqual((tm["division"], tm["lead"], tm["projects"]), ("Research", "Renal impairment PK Lead", ["Renal impairment PK"]))
+        self.assertEqual(self.tv.read("roadmap.json")["tracks"][-1]["name"], "Sleep and memory")
+        pr = self.tv.read("projects.json")["projects"]["Sleep and memory"]
+        self.assertEqual((pr["state"], pr["division"], pr["team"], pr["budget"], pr["at"]), ("on", "Research", "Sleep and memory Team", stellabor_admin.BUDGETS["Medium"], "11:00"))
+        tm = next(t for t in self.tv.read("agents.json")["teams"] if t["name"] == "Sleep and memory Team")
+        self.assertEqual((tm["division"], tm["lead"], tm["projects"]), ("Research", "Sleep and memory Lead", ["Sleep and memory"]))
         self.assertRegex(tm["slug"], r"^[a-z0-9-]+$")
         self.assertIn("new study", (self.tv.vault / "030_Agents" / "run_log.md").read_text(encoding="utf-8"))
         # the runner can read the new job as it is
@@ -264,7 +264,7 @@ class CreateProjectTest(unittest.TestCase):
 
     def test_second_create_conflicts_and_never_overwrites(self):
         stellabor_admin.create_project(self.spec)
-        hub = self.tv.vault / "010_Research" / "Renal impairment PK" / "Renal impairment PK.md"
+        hub = self.tv.vault / "010_Research" / "Sleep and memory" / "Sleep and memory.md"
         hub.write_text("edited by the user", encoding="utf-8")
         before = self.snapshot()
         res = stellabor_admin.create_project(dict(self.spec, goal="another goal"))
@@ -291,12 +291,12 @@ class CreateProjectTest(unittest.TestCase):
             stellabor_admin.create_project(dict(self.spec, roles=[{"name": "a", "role": "r", "lead": True}, {"name": "b", "role": "r", "lead": True}]))
 
     def test_pm_uses_pm_template(self):
-        res = stellabor_admin.create_project(dict(self.spec, name="J2X-PopPK", dep="PM", team="standard"))   # older names are accepted
+        res = stellabor_admin.create_project(dict(self.spec, name="Client-Survey", dep="PM", team="standard"))   # older names are accepted
         self.assertTrue(res["ok"]); self.assertEqual(res["division"], "Projects")
-        hub = (self.tv.vault / "015_Projects" / "J2X-PopPK" / "J2X-PopPK.md").read_text(encoding="utf-8")
-        self.assertIn("type: project", hub); self.assertIn('project: "J2X-PopPK"', hub)
-        job = next(j for j in self.tv.read("jobs.json")["jobs"] if j.get("project") == "J2X-PopPK")
-        self.assertEqual((job["id"], len(job["roles"])), ("J2X-PopPK-team", 4))
+        hub = (self.tv.vault / "015_Projects" / "Client-Survey" / "Client-Survey.md").read_text(encoding="utf-8")
+        self.assertIn("type: project", hub); self.assertIn('project: "Client-Survey"', hub)
+        job = next(j for j in self.tv.read("jobs.json")["jobs"] if j.get("project") == "Client-Survey")
+        self.assertEqual((job["id"], len(job["roles"])), ("Client-Survey-team", 4))
 
 
 class SaveAgentTest(unittest.TestCase):

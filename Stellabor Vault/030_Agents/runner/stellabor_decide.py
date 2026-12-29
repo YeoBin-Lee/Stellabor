@@ -1,7 +1,7 @@
 """Decisions: what agents hand over to a person, and the person's answers.
 
 The runner collects the 'Decision needed' section of a finished job or study cycle into `000_Home/queue.md`, one line per item:
-    - [ ] [2026-12-28] (Renal PK) Choose the covariate model · [[010_Research/Renal PK/notes/261228_auto.md]]
+    - [ ] [2026-12-28] (Sleep study) Choose the regression model · [[010_Research/Sleep study/notes/261228_auto.md]]
 Lines you add yourself (`- [ ] text`) appear on the Decisions screen too.
 An answer ticks the line. For a study it is also written to `decisions.md` in the study folder, which the team reads in its next cycle.
 """

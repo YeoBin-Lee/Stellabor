@@ -235,8 +235,8 @@ NOMINAL = re.compile(r"\b\w{4,}(?:tion|sion|ment|ance|ence|ysis|ization|isation)
 BE = ("is", "are", "was", "were", "be", "been", "being")
 IRREG_PP = {"shown", "given", "taken", "seen", "done", "made", "found", "known", "written", "drawn", "held", "built",
             "kept", "left", "sent", "set", "put", "run", "chosen", "driven", "grown"}
-ACRONYM_OK = {"DNA", "RNA", "PK", "PD", "ADME", "ADMET", "AUC", "FDA", "EMA", "WHO", "USA", "UK", "EU", "AI", "ML", "PCR",
-              "BMI", "CI", "SD", "SE", "HPLC", "LC", "MS", "NMR", "IV", "PO", "QD", "BID", "TID", "ICH", "GCP", "IRB",
+ACRONYM_OK = {"DNA", "RNA", "AUC", "FDA", "EMA", "WHO", "USA", "UK", "EU", "AI", "ML", "PCR",
+              "BMI", "CI", "SD", "SE", "HPLC", "LC", "MS", "NMR", "IV", "IRB",
               "CT", "MRI", "ECG", "EEG", "HR", "OR", "RR", "ROC", "AUROC", "RMSE", "MAE", "GPU", "CPU", "API", "PDF",
               "IR", "UV", "NIR", "CC", "BY", "SI", "ID", "OK", "US", "UK", "COVID", "HIV", "IC", "EC", "ED", "MIC"}
 LIMITS = {"long": 32, "verylong": 45, "nounstack": 4, "subjverb": 12, "para": 220}
@@ -493,7 +493,7 @@ def summary(findings):
 
 
 # ───────────────────────── 4. LLM ─────────────────────────
-PROMPT = """You are the handling editor and two expert reviewers at a journal of the calibre of Nature, Nature Medicine, The Lancet, NEJM, JAMA or BMJ (JCR top 5%).
+PROMPT = """You are the handling editor and two expert reviewers at a leading journal in the manuscript's field (top 5% of that field). Work out the field from the text.
 Reply in English.
 
 Judge the manuscript by the standard those journals apply, not by what is "acceptable for a specialty journal".
@@ -618,7 +618,7 @@ def _guide():
         return ""
 
 
-REVISE = """You are revising a scientific manuscript (or part of one) so that it reads like a paper published in Nature, The Lancet, NEJM, JAMA, BMJ or a JCR top-5% journal of its field.
+REVISE = """You are revising a scientific manuscript (or part of one) so that it reads like a paper published in a leading journal of its field.
 Follow the guide below exactly. It overrides your own habits.
 At that tier, writing is plain and precise: one idea per sentence, claims no stronger than the evidence, absolute effects alongside relative ones when the evidence contains them, and every section doing only its own job.
 
@@ -851,7 +851,7 @@ def report_md(name, doc, res, llm=None, src_rel=""):
              "owner: QA Team · Stellabor manuscript check", 'file: "%s"' % src_rel, "tags: [deliverable, manuscript-check, readability]", "---",
              "# %s: manuscript check %s" % (name, today.strftime("%Y-%m-%d")), "",
              "> Findings from the rule checker (fully local) + %s. The figures show tendencies, not a verdict." %
-             ("Claude mock review (standard of a top general journal)" if llm else "rule checks only (no LLM review)"), ""]
+             ("Claude mock review (standard of a leading journal in the field)" if llm else "rule checks only (no LLM review)"), ""]
     lines += ["## At a glance", "", "| Measure | Value | |", "|---|---|---|",
               "| Length | %d words · %d sentences · %d paragraphs |  |" % (m["words"], m["sentences"], m["paras"]),
               "| Mean sentence length | %.1f words | `%s` |" % (m["avg_sentence"], _bar(m["avg_sentence"], 40)),

@@ -45,7 +45,7 @@ TEAM_PRESETS = {
     "standard": [("Lead", "Study design, cycle synthesis and milestone calls", "opus", True),
                  ("Theory and Methods", "Concepts, methods framework and theoretical gaps", "sonnet", False),
                  ("Computation Analyst", "Checking numbers, designing and running analyses", "sonnet", False),
-                 ("Validation", "Checking evidence and sources, clinical and practical validity", "sonnet", False),
+                 ("Validation", "Checking evidence and sources, practical validity", "sonnet", False),
                  ("Writer", "Outlines, notes and manuscript text", "haiku", False)],
 }
 

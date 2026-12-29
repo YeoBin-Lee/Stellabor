@@ -103,7 +103,7 @@ class WritingRuleTest(unittest.TestCase):
         self.assertNotIn("keep it brief, essentials only", runner.build_prompt_return("t", "b"))   # no pressure to be "short and dense"
 
     def test_guide_exists(self):
-        self.assertIn("Strength of claims", M._guide()); self.assertIn("First-screen", M._guide()); self.assertIn("Nature", M.PROMPT)
+        self.assertIn("Strength of claims", M._guide()); self.assertIn("First-screen", M._guide()); self.assertIn("leading journal", M.PROMPT)
 
 
 class SpiderAgentTest(unittest.TestCase):

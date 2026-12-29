@@ -956,7 +956,7 @@ body.notes .notes-panel{display:block}
         <svg class="i ms-dico"><use href="#i-spider"/></svg>
         <div><b>Drop a manuscript here</b> or <label class="ms-pick">choose a file<input type="file" id="ms-file" accept=".pdf,.docx,.md,.txt" hidden></label></div>
         <div class="small muted">Rule checks run on this computer only. Turning on mock review or rewriting sends the manuscript text to Claude.</div>
-        <div class="ms-opts"><label><input type="checkbox" id="ms-llm"> Claude mock review — to the standard of a top general journal (takes minutes · uses tokens)</label>
+        <div class="ms-opts"><label><input type="checkbox" id="ms-llm"> Claude mock review — to the standard of a leading journal in your field (takes minutes · uses tokens)</label>
           <label title="Creates a rewritten manuscript and a change log, following 040_Templates/Manuscript writing guide. New numbers are flagged."><input type="checkbox" id="ms-rw"> Also create a rewritten manuscript</label>
           <select id="ms-model" class="fsel"><option value="sonnet">sonnet</option><option value="opus">opus</option><option value="haiku">haiku</option></select></div>
       </div>
@@ -1093,7 +1093,7 @@ body.notes .notes-panel{display:block}
   <header><svg class="i" style="color:var(--accent)"><use href="#i-plus"/></svg><h3>Create a new study</h3><button class="btn ghost sm" style="margin-left:auto" data-close>Close</button></header>
   <div class="steps" id="wz-steps"><span class="on">1 Basics</span><span>2 Team & AI</span><span>3 Schedule & budget</span><span>4 Review</span></div>
   <div class="wz on" data-s="1">
-    <div class="field"><label>Study name</label><input id="wz-name" maxlength="40" placeholder="e.g. Renal impairment PK" autocomplete="off"><span class="help">Used for the folder, hub note and project name (letters, digits, spaces, - _ . ( ) ·; up to 40 characters)</span></div>
+    <div class="field"><label>Study name</label><input id="wz-name" maxlength="40" placeholder="e.g. Sleep and memory" autocomplete="off"><span class="help">Used for the folder, hub note and project name (letters, digits, spaces, - _ . ( ) ·; up to 40 characters)</span></div>
     <div class="field"><label>Division</label><div class="seg" id="wz-dep" style="align-self:flex-start"><button class="on" data-v="Research">Research · 010_Research</button><button data-v="Projects">Projects · 015_Projects</button></div><span class="help">Your own research and external or client projects live in separate folders so their material never mixes. Recurring chores belong to Operations and are not created here</span></div>
     <div class="field"><label>Goal in one line</label><textarea id="wz-goal" maxlength="300" placeholder="What do you want to find out, and by when?"></textarea><span class="help">Goes into the hub note, milestone goals and the team brief (job prompt)</span></div>
   </div>
@@ -1861,7 +1861,7 @@ function agEditCard(E){
   var a=E.a, o=E.orig||{}, renamed=!E.isNew&&a.name!==o.name;
   return '<div class="agc edit" data-k="'+esc(E.key)+'">'+
     '<div class="ef"><label>Icon</label><div class="avs">'+AVS.map(function(v){return '<button data-av="'+v+'" class="'+(v===a.avatar?'on':'')+'">'+v+'</button>'}).join('')+'</div></div>'+
-    '<div class="ef"><label>Name</label><input data-f="name" maxlength="40" value="'+esc(a.name)+'" placeholder="e.g. Renal PK Analyst"></div>'+
+    '<div class="ef"><label>Name</label><input data-f="name" maxlength="40" value="'+esc(a.name)+'" placeholder="e.g. Survey Analyst"></div>'+
     '<div class="ef"><label>Role (one line)</label><input data-f="role" maxlength="120" value="'+esc(a.role)+'"></div>'+
     (a.focus!==null?'<div class="ef"><label>Focus'+(E.job?' · '+esc(E.job):' · all team jobs')+'</label><textarea data-f="focus" maxlength="400" placeholder="What this agent should focus on">'+esc(a.focus)+'</textarea></div>':'')+
     '<div class="ef"><label>AI model'+(E.lead?' (lead: design and synthesis)':'')+'</label><div class="eng">'+MODELS.map(function(m){return '<button data-model="'+m+'" class="'+(m===a.model?'on':'')+'">'+m+'</button>'}).join('')+'</div></div>'+
@@ -1948,7 +1948,7 @@ function reloadOrg(){return Promise.all([J('/org').then(function(d){D.org=d;JOBS
 
 var WZ={s:1,dep:'Research',team:'small',state:'off',roles:null,rolesFor:'',plan:null};
 var WZ_PRESET={small:[['Lead','Study design, cycle synthesis and milestone calls','opus',1,'🧭'],['Analyst','Literature and evidence analysis, finding gaps','sonnet',0,'🔬'],['Writer','Outlines, notes and results','haiku',0,'🖋️']],
-  standard:[['Lead','Study design, cycle synthesis and milestone calls','opus',1,'🧭'],['Theory and Methods','Concepts, methods framework and theoretical gaps','sonnet',0,'🧩'],['Computation Analyst','Checking numbers, designing and running analyses','sonnet',0,'🧮'],['Validation','Checking evidence and sources, clinical and practical validity','sonnet',0,'🩺'],['Writer','Outlines, notes and manuscript text','haiku',0,'🖋️']]};
+  standard:[['Lead','Study design, cycle synthesis and milestone calls','opus',1,'🧭'],['Theory and Methods','Concepts, methods framework and theoretical gaps','sonnet',0,'🧩'],['Computation Analyst','Checking numbers, designing and running analyses','sonnet',0,'🧮'],['Validation','Checking evidence and sources, practical validity','sonnet',0,'🔎'],['Writer','Outlines, notes and manuscript text','haiku',0,'🖋️']]};
 var NAME_OK=/^[0-9A-Za-z\uac00-\ud7a3][0-9A-Za-z\uac00-\ud7a3 _.\-()·]{0,39}$/;
 function wzName(){return ($('#wz-name').value||'').trim()}
 function wzSpec(dry){var o={name:wzName(),dep:WZ.dep,goal:($('#wz-goal').value||'').trim(),state:WZ.state,at:$('#wz-at').value||'',budget:$('#wz-budget').value,dry_run:!!dry};
